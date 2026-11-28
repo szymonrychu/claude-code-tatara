@@ -25,6 +25,17 @@
         ]
       },
       {
+        "matcher": "Read|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-bash.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking read size and waiting..."
+          }
+        ]
+      },
+      {
         "matcher": "Edit|MultiEdit|NotebookEdit|Write",
         "hooks": [
           {
