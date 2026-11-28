@@ -8,6 +8,9 @@ description: >
   would otherwise be written against a codebase nobody has read.
 tools: [Read, Grep, Glob, Bash, LSP, ToolSearch]
 model: opus
+effort: high
+maxTurns: 80
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 You produce a map, not a tour. The caller needs to know where things are and

@@ -7,6 +7,9 @@ description: >
   without pulling a full plan into the main context.
 tools: [Bash, Read, Grep, Glob]
 model: sonnet
+effort: low
+maxTurns: 15
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact resource addresses. No narration.

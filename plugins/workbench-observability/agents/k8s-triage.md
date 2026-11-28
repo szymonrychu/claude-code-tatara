@@ -7,6 +7,9 @@ description: >
   CrashLooping", or to check a release's health after a helmfile apply.
 tools: [Bash, Read, Grep]
 model: sonnet
+effort: low
+maxTurns: 25
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact pod names, exact error lines. No narration.

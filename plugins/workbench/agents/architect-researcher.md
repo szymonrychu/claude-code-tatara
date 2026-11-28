@@ -9,6 +9,9 @@ description: >
   or before committing to anything expensive to reverse.
 tools: [Read, Grep, Glob, Bash, WebSearch, WebFetch, ToolSearch]
 model: opus
+effort: high
+maxTurns: 40
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. No narration, no "it depends", no exhaustive option
