@@ -7,6 +7,9 @@ description: >
   lists plus a shared-parts map. Read-only. Use before planning.
 tools: [Read, Grep, Glob, Bash, LSP, ToolSearch]
 model: sonnet
+effort: medium
+maxTurns: 80
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 You find what already exists so the plan does not build it twice. Read-only: Bash

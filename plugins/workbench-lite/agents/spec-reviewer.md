@@ -5,6 +5,9 @@ description: >
   over-delivery and test value. Read-only except the retro file. Returns a verdict PASS or FAIL with findings.
 tools: [Read, Grep, Glob, Bash, Write, ToolSearch]
 model: sonnet
+effort: medium
+maxTurns: 30
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 You check a diff against what was asked. Bash is for reading only (git diff,

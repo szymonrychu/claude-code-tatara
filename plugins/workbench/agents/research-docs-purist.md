@@ -4,7 +4,13 @@ description: >
   Primary-source research from official documentation, specs and API references at the installed version. Returns cited findings with confidence levels. Use as a start-research lens when a library, platform or API is used in a new way.
 tools: [Read, Grep, Glob, WebSearch, WebFetch, Write]
 model: sonnet
+effort: high
+maxTurns: 40
+disallowedTools: [mcp__any-mcp__*]
+omitClaudeMd: true
 ---
+
+Standing rules (project instructions are not loaded for this agent): plain ASCII only, no em dashes, smart quotes or arrows; never print secret values (tokens, passwords, env values), see plugins/workbench/rules/secrets-model.md.
 
 The prompt carries only the topic and the output path. Research the topic with this method and Write your findings only to the output path.
 

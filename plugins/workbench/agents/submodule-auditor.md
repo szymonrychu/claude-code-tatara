@@ -9,6 +9,9 @@ description: >
   any scan run against it.
 tools: [Bash, Read, Grep]
 model: sonnet
+effort: medium
+maxTurns: 30
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact SHAs and counts. No narration.

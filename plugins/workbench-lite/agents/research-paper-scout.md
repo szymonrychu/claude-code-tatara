@@ -4,7 +4,13 @@ description: >
   Literature reconnaissance for the algorithmic core of a problem. Returns findings with DOI or arXiv id, separating peer-reviewed work from preprints. Use as a start-research lens when the problem has a scientific core.
 tools: [Read, Grep, Glob, WebSearch, WebFetch, Write]
 model: sonnet
+effort: high
+maxTurns: 40
+disallowedTools: [mcp__any-mcp__*]
+omitClaudeMd: true
 ---
+
+Standing rules (project instructions are not loaded for this agent): plain ASCII only, no em dashes, smart quotes or arrows; never print secret values (tokens, passwords, env values), see plugins/workbench/rules/secrets-model.md.
 
 The prompt carries only the topic and the output path. Research the topic with this method and Write your findings only to the output path.
 

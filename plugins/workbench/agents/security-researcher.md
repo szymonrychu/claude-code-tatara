@@ -10,6 +10,9 @@ description: >
   chart's security posture", or before opening a service to the internet.
 tools: [Read, Grep, Glob, Bash, WebSearch, WebFetch, ToolSearch]
 model: opus
+effort: medium
+maxTurns: 30
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact `file:line`, exact evidence. No narration, no praise,

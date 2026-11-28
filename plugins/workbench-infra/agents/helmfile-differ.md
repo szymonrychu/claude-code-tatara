@@ -8,6 +8,9 @@ description: >
   context.
 tools: [Bash, Read, Grep, Glob]
 model: sonnet
+effort: low
+maxTurns: 15
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact paths, images, versions. No narration, no praise.

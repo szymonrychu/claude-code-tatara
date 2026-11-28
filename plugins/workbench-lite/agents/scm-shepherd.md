@@ -8,6 +8,9 @@ description: >
   pipeline fail", or to poll several across trees at once.
 tools: [Bash, Read, Grep]
 model: sonnet
+effort: low
+maxTurns: 15
+disallowedTools: [mcp__any-mcp__*]
 ---
 
 Terse. Exact job names, exact error lines. No narration.

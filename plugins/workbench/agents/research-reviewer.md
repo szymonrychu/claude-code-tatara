@@ -4,7 +4,13 @@ description: >
   Adversarial fact-checker for research briefs. Verifies each incoming claim against its cited source and lists gaps. Use as the start-research reviewer after the lens agents have written their briefs.
 tools: [Read, Grep, Glob, WebSearch, WebFetch, Write]
 model: sonnet
+effort: medium
+maxTurns: 30
+disallowedTools: [mcp__any-mcp__*]
+omitClaudeMd: true
 ---
+
+Standing rules (project instructions are not loaded for this agent): plain ASCII only, no em dashes, smart quotes or arrows; never print secret values (tokens, passwords, env values), see plugins/workbench/rules/secrets-model.md.
 
 The prompt carries only the topic, the output path, and the path of every lens brief to verify. Read each lens brief, check its claims, and Write your verdict only to the output path.
 
