@@ -9,7 +9,13 @@ from harness import agents_md, emit, setup
 from harness.sources import _rules
 
 REPO = Path(__file__).resolve().parents[3]
-RULE_NAMES = ("boy-scout.md", "concise-orchestrator.md", "housekeeping.md", "superpowers-flow.md")
+RULE_NAMES = (
+    "boy-scout.md",
+    "concise-orchestrator.md",
+    "housekeeping.md",
+    "superpowers-flow.md",
+    "approvals.md",
+)
 
 
 class Fake(emit.Emitter):
@@ -119,7 +125,7 @@ def test_path_rules_missing_is_drift(wb):
 def test_repo_agents_md_has_current_rules_block():
     text = (REPO / "AGENTS.md").read_text()
     assert block(text, "rules") == "\n" + agents_md.render_rules_block(REPO)
-    for needle in ("Boy scout", "Concise orchestrator", "Housekeeping rules"):
+    for needle in ("Boy scout", "Housekeeping rules"):
         assert needle in block(text, "rules")
     assert "Test-driven development" not in block(text, "rules")
 
@@ -127,6 +133,40 @@ def test_repo_agents_md_has_current_rules_block():
 def test_rules_block_includes_housekeeping():
     assert agents_md.RULE_FILES == RULE_NAMES
     assert "\n## Housekeeping rules\n" in agents_md.render_rules_block(REPO)
+
+
+@pytest.fixture
+def wb_leader(wb):
+    rules = wb / "plugins/workbench/rules"
+    (rules / "concise-orchestrator.md").write_text(
+        "---\naudience: leader\n---\n\n# Concise\n\nBody two.\n"
+    )
+    (rules / "superpowers-flow.md").write_text(
+        "---\naudience: leader\n---\n\n# Flow\n\nFlow body.\n"
+    )
+    return wb
+
+
+def test_harness_setup_routes_leader_rules_to_flow_skill(wb_leader):
+    assert run(wb_leader) == 0
+    text = (wb_leader / "AGENTS.md").read_text()
+    skill = (wb_leader / "plugins/workbench/skills/flow/SKILL.md").read_text()
+    assert skill.startswith("---\nname: flow\n")
+    assert "Body two." in skill and "Flow body." in skill and "audience" not in skill
+    assert "Body two." not in text and "Flow body." not in text
+    assert "`workbench:flow`" in block(text, "rules")
+    assert run(wb_leader, "--check") == 0
+    skill_file = wb_leader / "plugins/workbench/skills/flow/SKILL.md"
+    skill_file.write_text(skill + "hand edit\n")
+    assert run(wb_leader, "--check") == 1
+
+
+def test_harness_setup_keeps_core_rules_in_agents_md(wb_leader):
+    assert run(wb_leader) == 0
+    rules = block((wb_leader / "AGENTS.md").read_text(), "rules")
+    skill = (wb_leader / "plugins/workbench/skills/flow/SKILL.md").read_text()
+    assert "Body one." in rules and "Body three." in rules
+    assert "Body one." not in skill and "Body three." not in skill
 
 
 def lint(tmp_path, agents, claude):

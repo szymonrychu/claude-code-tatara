@@ -1,3 +1,7 @@
+---
+audience: leader
+---
+
 # Approvals
 
 Only when the `orchestrator_approval_*` tools are available.

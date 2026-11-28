@@ -283,7 +283,8 @@ TASKBOARD = (
 
 def test_taskboard_rules():
     rule = (ROOT / "plugins/workbench/rules/superpowers-flow.md").read_text()
-    for text in (rule, AGENTS):
+    skill = (ROOT / "plugins/workbench/skills/flow/SKILL.md").read_text()
+    for text in (rule, skill):
         flat = " ".join(text.split()).lower()
         for needle in TASKBOARD:
             assert needle in flat, needle
@@ -315,7 +316,8 @@ SPEC_RULES = (
 
 def test_spec_rules():
     rule = (ROOT / "plugins/workbench/rules/superpowers-flow.md").read_text()
-    for text in (rule, AGENTS):
+    skill = (ROOT / "plugins/workbench/skills/flow/SKILL.md").read_text()
+    for text in (rule, skill):
         flat = " ".join(text.split()).lower()
         for needle in SPEC_RULES:
             assert needle in flat, needle
