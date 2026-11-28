@@ -8,7 +8,7 @@ The user's standing rules for every agent, harness and task.
    user explicitly asks for it.
 3. **Tests are not negotiable.** Never edit, delete or xfail a test to make it
    pass, unless the test itself is no longer accurate; then say which test and
-   why. Tests guard against regressions (tests guarding no behaviour may go: flow item 12).
+   why. Tests guard against regressions (tests guarding no behaviour may go: `workbench:flow` skill, item 12).
 4. **One scratchpad per improvement.** Every scratchpad edit lands under
    `.scratchpad/<name>/` in the workbench root (the main checkout, never a
    worktree), `<name>` being the improvement's kebab-case name
@@ -18,7 +18,9 @@ The user's standing rules for every agent, harness and task.
    (`workbench.py logs <name>` prints it).
 6. **The orchestrator never edits.** It dispatches, verifies with the repo's test and lint
    commands, and merges and pushes reviewed work; it is accountable for its subagents
-   (full rule: "Superpowers flow", item 5).
+   (full rule: `workbench:flow` skill, item 5).
 7. **Secrets.** Before changing anything that handles secret values, env, tokens,
    logging, errors, transcripts or RBAC in any component, read
    `plugins/workbench/rules/secrets-model.md`.
+8. **Review, merge, deploy, soak.** "Any agent MUST always review its work through subagent (and pocock review skill), if there are no findings, merge, deploy and soak in the deliverables." Code work: a subagent runs `mattpocock-skills:code-review`.
+9. **Orchestrators load the flow skill.** Any agent that orchestrates (dispatches subagents, reviews, merges or pushes) MUST invoke the `workbench:flow` skill (bare name `flow` on other harnesses) before starting that work.

@@ -69,14 +69,14 @@ Origins are on GitHub: changes land through pull requests (PRs), via `gh`.
    Non-trivial work starts with `superpowers:brainstorming`, `superpowers:writing-plans`
    writes the plan, and `superpowers:subagent-driven-development` or
    `superpowers:executing-plans` runs it. Reviews run native
-   `/code-review` plus `workbench:spec-reviewer` (item 13), findings through
+   `/code-review` plus `workbench:spec-reviewer` (flow skill, item 13), findings through
    `superpowers:receiving-code-review`, failures
    through `superpowers:systematic-debugging`, and the branch lands through
    `superpowers:finishing-a-development-branch`. In harnesses other than Claude Code, invoke
    the skills by their bare names. The workbench amendments (research step first, one human
    gate, paths under `.worktrees/`, `.scratchpad/`, `.logs/` and `docs/plans/<name>/`,
-   final-review retro, the orchestrator never edits) are in the "Superpowers flow in this
-   workbench" rule below and override the superpowers defaults.
+   final-review retro, the orchestrator never edits) are in the `workbench:flow` skill
+   (bare `flow` elsewhere) and override the superpowers defaults.
 2. **Always use subagents, with an explicit model.** Set the model on every dispatch:
    research opus; implementation sonnet, opus only for the hardest tasks; review sonnet;
    very complex architecture decisions fable; mechanical relays and classifiers: haiku;
@@ -169,7 +169,7 @@ The user's standing rules for every agent, harness and task.
    user explicitly asks for it.
 3. **Tests are not negotiable.** Never edit, delete or xfail a test to make it
    pass, unless the test itself is no longer accurate; then say which test and
-   why. Tests guard against regressions (tests guarding no behaviour may go: flow item 12).
+   why. Tests guard against regressions (tests guarding no behaviour may go: `workbench:flow` skill, item 12).
 4. **One scratchpad per improvement.** Every scratchpad edit lands under
    `.scratchpad/<name>/` in the workbench root (the main checkout, never a
    worktree), `<name>` being the improvement's kebab-case name
@@ -179,10 +179,12 @@ The user's standing rules for every agent, harness and task.
    (`workbench.py logs <name>` prints it).
 6. **The orchestrator never edits.** It dispatches, verifies with the repo's test and lint
    commands, and merges and pushes reviewed work; it is accountable for its subagents
-   (full rule: "Superpowers flow", item 5).
+   (full rule: `workbench:flow` skill, item 5).
 7. **Secrets.** Before changing anything that handles secret values, env, tokens,
    logging, errors, transcripts or RBAC in any component, read
    `plugins/workbench/rules/secrets-model.md`.
+8. **Review, merge, deploy, soak.** "Any agent MUST always review its work through subagent (and pocock review skill), if there are no findings, merge, deploy and soak in the deliverables." Code work: a subagent runs `mattpocock-skills:code-review`.
+9. **Orchestrators load the flow skill.** Any agent that orchestrates (dispatches subagents, reviews, merges or pushes) MUST invoke the `workbench:flow` skill (bare name `flow` on other harnesses) before starting that work.
 
 Orchestrating agents load the `workbench:flow` skill (bare name `flow` in other harnesses).
 <!-- workbench:rules:end -->
