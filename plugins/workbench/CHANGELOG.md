@@ -1,5 +1,37 @@
 # Changelog
 
+## v5.2.0 - 2026-11-28
+
+### Features
+
+- rules: MVP-first plans, LOC estimates, test levels and buckets, complexity lint (S-99) (9a8c059)
+- workbench: subagent wait and large read guards in hooks core (f5844cd)
+- agents: effort, maxTurns, disallowedTools and omitClaudeMd frontmatter (S-100 step 11) (59fcc1f)
+- rules: route leader rules to the workbench:flow skill, keep core rules in AGENTS.md (e94ac44)
+
+### Fixes
+
+- final review findings (S-74) (a940db2)
+- rules: restore reworded rules, tighten new S-99 text, baseline and gate wording (d689633)
+- restore taskboard rule phrases, keep AGENTS.md under 24000 bytes (293d7c0)
+- agents: raise reviewer maxTurns to 50 (251f879)
+- rules: core review rule and flow-skill load rule, reword stale flow refs (78922bd)
+
+### Other
+
+- chore: bump agents-taskboard (v0.13.1) and agents-helmfile pointers (S-78) (a9c0880)
+- chore: bump submodule pins for S-79 (T-628) (23008f6)
+- chore: bump agents-helmfile pointer for S-82 local compose stack (T-651) (4f04bf3)
+- docs: rewrite dreaming for hive dream runs (S-83 step 19) (aa3e61d)
+- test: update dreaming docs file list after rewrite (4b28b5d)
+- chore: bump code/ pins to main tips after S-71 release 2 (T-664) (00e559a)
+- docs: fill dreaming primary preset table for six projects (S-83 step 21) (a1ad0da)
+- docs: identify dream primary presets by id only (6ea7689)
+- docs: per-room dream watermarks, idempotent CONFLICT decisions, reload before cleanup (542ca58)
+- chore: bump agents-helmfile to 15ea776 (T-719 delivery modes pins) (d9a12d1)
+- chore: bump submodule pointers (S-99 tests-mvp-optimization) (fe67cb2)
+- chore: rules: require subagent plus mattpocock-skills:code-review on all code work (839885c)
+
 ## v5.1.0 - 2026-11-21
 
 ### Features
