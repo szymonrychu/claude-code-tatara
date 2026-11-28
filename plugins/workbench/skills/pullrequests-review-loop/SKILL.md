@@ -21,6 +21,8 @@ GitHub-only)` on stderr, still processes the run's GitHub repos, and exits 1.
 A local-only repo (no PR host) is reported skipped on stderr and does not fail
 the run. For GitLab, judge unresolved discussions via `pullrequests-watch` `reviews=` and the MR UI/API.
 
+Every code PR is also reviewed by a subagent with `mattpocock-skills:code-review`; with no findings, merge, deploy and soak the deliverable.
+
 This skill does **not** merge. Merging stays the caller's job, on the PR path of
 `superpowers:finishing-a-development-branch`.
 
