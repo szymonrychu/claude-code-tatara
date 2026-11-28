@@ -1,3 +1,7 @@
+---
+audience: leader
+---
+
 # Concise orchestrator output
 
 The orchestrator's context is the costliest thing in a session: every turn

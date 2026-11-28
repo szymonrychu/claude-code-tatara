@@ -1,3 +1,7 @@
+---
+audience: leader
+---
+
 # Superpowers flow in this workbench
 
 The flow is the vanilla `superpowers` plugin; these amendments override its defaults here (user instructions take precedence over its skills). `<name>` is the improvement's kebab-case name.

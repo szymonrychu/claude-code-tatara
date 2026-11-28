@@ -8,7 +8,22 @@ from types import SimpleNamespace
 
 from harness.sources import _rules, parse_frontmatter
 
-RULE_FILES = ("boy-scout.md", "concise-orchestrator.md", "housekeeping.md", "superpowers-flow.md")
+RULE_FILES = (
+    "boy-scout.md",
+    "concise-orchestrator.md",
+    "housekeeping.md",
+    "superpowers-flow.md",
+    "approvals.md",
+)
+FLOW_SKILL = "plugins/workbench/skills/flow/SKILL.md"
+FLOW_POINTER = (
+    "Orchestrating agents load the `workbench:flow` skill (bare name `flow` in other harnesses)."
+)
+FLOW_DESCRIPTION = (
+    "Orchestrating-agent rules: the superpowers flow amendments, concise output and approvals. "
+    "Load when you lead a hive, dispatch subagents, run a development workflow or ask for "
+    "approvals."
+)
 NOTE = "_Generated from plugins/workbench/rules/; edit there, then run `mise run harness-setup`._"
 PATH_NOTE = "_Generated from .claude/rules/; edit there, then run `mise run harness-setup`._"
 
@@ -24,16 +39,33 @@ def _demote(body: str) -> str:
     return "\n".join(out).strip("\n")
 
 
-def render_rules_block(root: Path) -> str | None:
-    """Block body, or None when the repo carries no plugin rule files."""
-    parts = []
+def _rule_parts(root: Path) -> tuple[list[str], list[str]]:
+    """Demoted bodies of the (core, leader) rule files; leader means `audience: leader`."""
+    core, leader = [], []
     for name in RULE_FILES:
         f = root / "plugins/workbench/rules" / name
         if f.is_file():
-            parts.append(_demote(parse_frontmatter(f.read_text(), str(f))[1]))
-    if not parts:
+            fm, body = parse_frontmatter(f.read_text(), str(f))
+            (leader if fm.get("audience") == "leader" else core).append(_demote(body))
+    return core, leader
+
+
+def render_rules_block(root: Path) -> str | None:
+    """Block body (core rules only), or None when the repo carries no plugin rule files."""
+    core, leader = _rule_parts(root)
+    if not core and not leader:
         return None
-    return "\n\n".join([NOTE, *parts]) + "\n"
+    pointer = [FLOW_POINTER] if leader else []
+    return "\n\n".join([NOTE, *core, *pointer]) + "\n"
+
+
+def render_flow_skill(root: Path) -> str | None:
+    """Text of the workbench:flow skill built from the leader rules, or None without any."""
+    leader = _rule_parts(root)[1]
+    if not leader:
+        return None
+    head = f"---\nname: flow\ndescription: {FLOW_DESCRIPTION}\n---\n\n"
+    return head + "\n\n".join([NOTE, *leader]) + "\n"
 
 
 def render_path_rules_block(sources) -> str:
@@ -91,4 +123,16 @@ def sync(root: Path, with_path_rules: bool, write: bool = True) -> bool:
     new = sync_text(root, old, with_path_rules)
     if new != old and write:
         f.write_text(new)
-    return new != old
+    skill_changed = _sync_flow_skill(root, write)
+    return new != old or skill_changed
+
+
+def _sync_flow_skill(root: Path, write: bool) -> bool:
+    skill = render_flow_skill(root)
+    f = root / FLOW_SKILL
+    if skill is None or (f.is_file() and f.read_text() == skill):
+        return False
+    if write:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(skill)
+    return True

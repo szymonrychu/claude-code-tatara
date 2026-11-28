@@ -255,6 +255,9 @@ both correct and honest about the skills being independent.
 - `rules/housekeeping.md` - the user's standing rules for every agent, every harness and every task
 - `rules/secrets-model.md` - how secret values move through the agents system and the invariants every change must keep
 - `rules/superpowers-flow.md` - workbench amendments to the vanilla superpowers flow: research step, single human approval, per-improvement paths, retro, orchestrator never edits
+- `rules/approvals.md` - how approvals are asked and honoured
+
+Rules marked `audience: leader` (`superpowers-flow`, `concise-orchestrator`, `approvals`) are not embedded in `AGENTS.md`; `harness-setup` generates them into `skills/flow/SKILL.md` and `AGENTS.md` points orchestrating agents at `workbench:flow`.
 
 ## Research briefs
 
