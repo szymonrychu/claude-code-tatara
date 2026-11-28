@@ -30,6 +30,8 @@ from lib.core import (  # noqa: E402
     NormalizedEvent,
     decide,
     from_claude_payload,
+    large_read_reason,
+    subagent_wait_reason,
 )
 
 
@@ -392,3 +394,103 @@ def test_wrappers_render_the_core_decision(script, stdin):
         assert proc.returncode == 2
         assert proc.stdout == ""
         assert proc.stderr == decision.reason + "\n"
+
+
+# --- subagent wait and large read guards ---------------------------------------
+#
+# Same decisions and deny texts as the claude-code-wrapper tool_hygiene guards.
+
+WAIT_REASON = "Subagents do not wait: return your result now; the leader owns waiting."
+LARGE_READ_REASON = (
+    "This read is over 8000 bytes; read only the part you need: "
+    "pass Read a `limit` (offset optional), or use Bash `sed -n a,bp <file>`."
+)
+
+WAITS = [
+    ("Bash", {"command": "sleep 30"}),
+    ("Bash", {"command": "until curl x; do sleep 1; done"}),
+    ("Bash", {"command": "while true; do x; done"}),
+    ("Bash", {"command": "cat f | while read l; do echo $l; done"}),
+    ("Bash", {"command": "make build", "run_in_background": True}),
+    ("Monitor", {"command": "tail -f log"}),
+    ("Bash", {"command": "timeout 5 nice -n 10 env A=1 /bin/sleep 1"}),
+    ("Bash", {"command": "sudo -n sleep 1"}),
+    ("Bash", {"command": "setsid ionice -c3 sleep 1"}),
+    ("Bash", {"command": "bash -lc 'ls; sleep 1'"}),
+    ("Bash", {"command": "watch ls"}),
+    ("Bash", {"command": "make & wait"}),
+    ("Bash", {"command": "ls # note\nsleep 1"}),
+]
+NOT_WAITS = [
+    "grep sleep f",
+    "echo 'while'",
+    "echo do; ls",
+    "cat > f <<'EOF'\nsleep 1\nwhile x; do y; done\nEOF\nls",
+    "echo 'a\nsleep 1'",
+    "ls # ; sleep 1",
+    "kubectl wait --for=condition=Ready pod/x",
+    "gh run watch 1",
+]
+
+
+def payload(tool, tool_input, agent_id=None, cwd=""):
+    data = {"tool_name": tool, "tool_input": tool_input, "cwd": cwd}
+    if agent_id:
+        data["agent_id"] = agent_id
+    return data
+
+
+@pytest.mark.parametrize(("tool", "tool_input"), WAITS)
+def test_subagent_wait_reason(tool, tool_input):
+    assert subagent_wait_reason(payload(tool, tool_input, "ag1")) == WAIT_REASON
+    assert subagent_wait_reason(payload(tool, tool_input)) is None
+
+
+@pytest.mark.parametrize("command", NOT_WAITS + ["sleep 'unterminated"])
+def test_subagent_wait_reason_ignores_non_commands(command):
+    assert subagent_wait_reason(payload("Bash", {"command": command}, "ag1")) is None
+
+
+@pytest.mark.parametrize(
+    ("tool", "tool_input", "denied"),
+    [
+        ("Bash", {"command": "cat big.txt"}, True),
+        ("Bash", {"command": "cat big.txt | tee copy.txt | less"}, True),
+        ("Bash", {"command": "cat -n -- big.txt"}, True),
+        ("Bash", {"command": "cat half.txt half.txt"}, True),
+        ("Bash", {"command": "cat small.txt"}, False),
+        ("Bash", {"command": "cat big.txt | grep x"}, False),
+        ("Bash", {"command": "cat big.txt > copy.txt"}, False),
+        ("Bash", {"command": "cat missing.txt"}, False),
+        ("Bash", {"command": "cat ."}, False),
+        ("Bash", {"command": "cat big.bin"}, False),
+        ("Read", {"file_path": "big.txt"}, True),
+        ("Read", {"file_path": "big.txt", "limit": 100}, False),
+        ("Read", {"file_path": "big.txt", "pages": "1-2"}, False),
+        ("Read", {"file_path": "big.png"}, False),
+        ("Read", {"file_path": "big.bin"}, False),
+        ("Read", {"file_path": "small.txt"}, False),
+        ("Read", {"file_path": "missing.txt"}, False),
+    ],
+)
+@pytest.mark.parametrize("agent_id", [None, "ag1"])
+def test_large_read_reason(tmp_path, tool, tool_input, denied, agent_id):
+    for name, text in [("big.txt", "x" * 8001), ("half.txt", "x" * 5000), ("small.txt", "x")]:
+        (tmp_path / name).write_text(text)
+    (tmp_path / "big.png").write_text("x" * 8001)
+    (tmp_path / "big.bin").write_bytes(b"\0" + b"x" * 8001)
+    reason = large_read_reason(payload(tool, tool_input, agent_id, str(tmp_path)))
+    assert reason == (LARGE_READ_REASON if denied else None)
+
+
+@pytest.mark.parametrize(
+    ("tool", "tool_input"),
+    [("Bash", {"command": "sleep 30"}), ("Monitor", {"command": "tail -f x"})],
+)
+def test_guard_serves_wait_reason_to_subagents_only(tool, tool_input):
+    def run(agent_id):
+        raw = payload(tool, tool_input, agent_id)
+        return decide("guard-bash", from_claude_payload(raw, "pre-tool", default_kind="shell"))
+
+    assert run("ag1") == Decision("deny", WAIT_REASON)
+    assert run(None).reason != WAIT_REASON
