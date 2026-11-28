@@ -6,7 +6,7 @@ description: >
 tools: [Read, Grep, Glob, Bash, Write, ToolSearch]
 model: sonnet
 effort: medium
-maxTurns: 30
+maxTurns: 50
 disallowedTools: [mcp__any-mcp__*]
 ---
 
