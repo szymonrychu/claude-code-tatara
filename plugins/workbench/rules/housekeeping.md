@@ -24,3 +24,9 @@ The user's standing rules for every agent, harness and task.
    `plugins/workbench/rules/secrets-model.md`.
 8. **Review, merge, deploy, soak.** "Any agent MUST always review its work through subagent (and pocock review skill), if there are no findings, merge, deploy and soak in the deliverables." Code work: a subagent runs `mattpocock-skills:code-review`.
 9. **Orchestrators load the flow skill.** Any agent that orchestrates (dispatches subagents, reviews, merges or pushes) MUST invoke the `workbench:flow` skill (bare name `flow` on other harnesses) before starting that work.
+10. **Usage limits.** On the usage soft notice: accept no new assignment (answer any new
+    request that the usage soft limit is reached), finish the current assignment, turn
+    everything pending or incoming into taskboard tasks or specs with enough context to
+    resume, then self-close. On the usage hard notice: stop at once and write the handoff
+    (state, done, next steps); the session is stopped about 5 minutes after the notice
+    reaches it. On the usage lifted notice: resume normal work.
