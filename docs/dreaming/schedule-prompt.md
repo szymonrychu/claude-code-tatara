@@ -3,7 +3,8 @@
 One schedule per project, named `dream-<project-slug>`, on the project's primary preset (table in
 [README.md](README.md)). The full dream text is the schedule prompt (S-83, decision 938): there is
 no shared skill and no preset start prompt. This file is the source; every `dream-<project-slug>`
-schedule carries a copy.
+schedule carries a copy; projects with owner customizations keep theirs in
+[projects/](projects/), one file per slug.
 
 ## Schedule body
 
