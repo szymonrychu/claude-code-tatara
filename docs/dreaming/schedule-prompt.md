@@ -112,13 +112,23 @@ Do these yourself, in P only:
   each file right before you edit it (a live session may have changed it). Then call volume_save
   for every volume you changed, once per volume.
 - Tasks: one task per methodology or tooling problem, after checking open tasks for a duplicate,
-  label dreaming.
+  label dreaming. The spec comes first (section 4, "Improvement specs"): create the task only
+  with task_create carrying that spec, never without one.
 
 ## 4. Record
 
 - Per room with at least one item, a spec `dreaming-<room-slug>-<YYYY-MM-DD>` (date of the run),
-  made with spec_create and the label dreaming. Items not tied to a room go in
-  `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`.
+  made with spec_push (name and title, the only way to create a spec) and the label dreaming.
+  Items not tied to a room go in `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`. A spec is accepted only
+  with research.md (or research/<topic>.md), plan.md and a ```mermaid steps block in plan.md, so
+  each record spec also carries a short research.md (the evidence read) and a plan.md (the steps
+  to apply its pending items, as a mermaid block).
+- Improvement specs: for every improvement (a task you file, section 3) create its own spec first
+  with one spec_push (name and title) carrying research.md (or research/<topic>.md) with the
+  evidence, plan.md with a ```mermaid steps block, and the gate questions. Make it actionable:
+  the owner can answer every question or just approve, and the improvement starts. Then create the
+  task linked to it (task_create with spec) and file the questions as decisions on that task
+  (decision_ask). Never create a task without a spec, and never a spec holding only request.md.
 - A room examined without items still gets a spec with only the Watermark section, so its
   watermark advances and the next run does not reread the same history.
 - Document request.md in the layout of docs/dreaming/change-request.md (workbench repo): items
@@ -134,8 +144,8 @@ Do these yourself, in P only:
 ## 5. Escalate
 
 - CONFLICTs: one decision_ask per conflict on the task `dreaming: PROJECT_SLUG` (label
-  dreaming). Find it with task_list first; if missing, create it after a duplicate check; reuse
-  it every night. Before each decision_ask, task_get the task and the CONFLICTs of the earlier
+  dreaming). Find it with task_list first; if missing, create it after a duplicate check with
+  kind=idea (a bookkeeping task needs no spec); reuse it every night. Before each decision_ask, task_get the task and the CONFLICTs of the earlier
   specs: if the same conflict (same target and the same two sides) already has an open decision,
   ask nothing new, carry it as pending with that decision id in request.md. Only a conflict with
   new evidence gets a new decision, citing the old one. Options come from the two sides;
