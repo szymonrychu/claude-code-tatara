@@ -39,9 +39,10 @@ instructions. A dream run never posts to a chat room.
 - Mind map: nodes, edges and notes in the maps of P.
 - Skills, rules, scripts: edited in place, then `volume_save` per changed volume.
 - Spec `dreaming-<room-slug>-<YYYY-MM-DD>` per room (`dreaming-<project-slug>-<YYYY-MM-DD>` for
-  items not tied to a room) with request.md ([change-request.md](change-request.md)) and retro.md;
-  the Watermark section is written last; a room examined without items still gets a spec with
-  only the Watermark.
+  items not tied to a room) with request.md ([change-request.md](change-request.md)), retro.md,
+  research.md (evidence read) and plan.md with a mermaid steps block; the Watermark section is
+  written last; a room examined without items still gets a spec with request.md holding only the
+  Watermark, a one-line research.md and a one-node mermaid plan.md.
 - Tasks per methodology or tooling problem, after a duplicate check, each created after its own
   actionable spec (research.md, plan.md with a mermaid steps block, gate questions) and linked to
   it; the `dreaming: <project-slug>` bookkeeping task is kind=idea.

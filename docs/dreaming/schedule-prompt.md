@@ -129,8 +129,10 @@ Do these yourself, in P only:
   the owner can answer every question or just approve, and the improvement starts. Then create the
   task linked to it (task_create with spec) and file the questions as decisions on that task
   (decision_ask). Never create a task without a spec, and never a spec holding only request.md.
-- A room examined without items still gets a spec with only the Watermark section, so its
-  watermark advances and the next run does not reread the same history.
+- A room examined without items still gets a spec, so its watermark advances and the next run
+  does not reread the same history: request.md with only the Watermark section, plus a one-line
+  research.md (what was read) and a plan.md holding a one-node ```mermaid block (the gate
+  refuses a spec without them).
 - Document request.md in the layout of docs/dreaming/change-request.md (workbench repo): items
   with an id, an op, a target, before and after text, an evidence citation and a status
   applied, conflict or pending; sections Notes, Skills, Mind map, Prompt updates, Tasks filed,
