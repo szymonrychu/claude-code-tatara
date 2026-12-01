@@ -8,7 +8,12 @@ Only when the `orchestrator_approval_*` tools are available.
 
 - A yes/no permission to act (merge, deploy, apply, delete) is asked by the session that will act, with
   `orchestrator_approval_ask` on its own task, one approval per action.
-- Never ask it as a numbered line in a chat or project-room update, and never with `orchestrator_decision_ask`.
+- Never ask it with `orchestrator_decision_ask`; non-chat sessions never ask it as a numbered line in a chat or project-room update (chat-bound sessions: see below).
 - The verdict arrives as a chat notice `Approval D-<id> (T-<n>) GO|NO-GO|EXPIRED ...`. Before acting on GO, re-read the
   task with `orchestrator_task_get`. NO-GO or EXPIRED means do not act.
-- A superleader never relays an approval or its answer. Its updates say only `N approvals open: <approvals page url>`.
+- A superleader never relays an approval or its answer. A non-chat superleader's updates say only `N approvals open: <approvals page url>`; a chat-bound one says only `N approvals open`, without the link.
+- Chat-bound sessions (preset `questions: chat`, e.g. the Matrix superleader, MTG chat sessions) ask in chat, not through
+  the web UI: see "Chat-bound sessions" in `superpowers-flow.md` item 7. Their approvals are asked as numbered chat text with
+  a recommended answer, then recorded with `orchestrator_approval_ask` using `answered` (`answer_ref` = the user's chat
+  message id); a plain ask is refused 409 `ask_in_chat`. They never post the approvals page link.
+- Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's.
