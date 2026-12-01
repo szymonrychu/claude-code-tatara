@@ -76,7 +76,7 @@ P). Keep it current.
 | 8f607d19 | `dream-<project-slug>` |
 | 45325158 | `dream-<project-slug>` |
 | 9f987216 | `dream-<project-slug>` |
-| d229f983 | `dream-<project-slug>` |
+| 19e6503e | `dream-<project-slug>` |
 
 Add one row per project that dreams; the schedule is always `dream-<project-slug>`.
 
@@ -96,5 +96,9 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
 - Edit schedule-prompt.md here first and land it through a PR. Then update the prompt of every
   `dream-<project-slug>` schedule in the same operation (`schedule(action=update)`, slug
   substituted, previewed), so the copies do not drift.
+- Projects with owner customizations keep their full prompt in projects/<slug>.md. A change to
+  schedule-prompt.md is merged into each of those files in the same PR (3-way: previous source,
+  project file, new source), and each schedule gets the text of its projects/<slug>.md, or
+  schedule-prompt.md with the slug substituted when no project file exists.
 - Change the layout of the specs in change-request.md; the prompt names it.
 - Dreaming proposes prompt changes for the presets of P as proposals, never as direct edits.
