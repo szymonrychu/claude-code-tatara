@@ -12,8 +12,12 @@ Only when the `orchestrator_approval_*` tools are available.
 - The verdict arrives as a chat notice `Approval D-<id> (T-<n>) GO|NO-GO|EXPIRED ...`. Before acting on GO, re-read the
   task with `orchestrator_task_get`. NO-GO or EXPIRED means do not act.
 - A superleader never relays an approval or its answer. A non-chat superleader's updates say only `N approvals open: <approvals page url>`; a chat-bound one says only `N approvals open`, without the link.
-- Chat-bound sessions (preset `questions: chat`, e.g. the Matrix superleader, MTG chat sessions) ask in chat, not through
-  the web UI: see "Chat-bound sessions" in `superpowers-flow.md` item 7. Their approvals are asked as numbered chat text with
-  a recommended answer, then recorded with `orchestrator_approval_ask` using `answered` (`answer_ref` = the user's chat
-  message id); a plain ask is refused 409 `ask_in_chat`. They never post the approvals page link.
-- Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's.
+- Chat-bound sessions (preset `questions: chat`: every chat-facing preset except the owner's DM, e.g. game-community chat sessions,
+  Matrix- or connector-bound presets) ask in chat, not through the web UI: see "Chat-bound sessions" in `superpowers-flow.md` item 7. Their
+  approvals are asked as numbered chat text with a recommended answer, then recorded with `orchestrator_approval_ask` using
+  `answered` (`answer_ref` = the user's chat message id); a plain ask is refused 409 `ask_in_chat`. They never post web-UI
+  links at all (the people there never follow links).
+- The owner's DM superleader is not chat-bound (`questions` unset): the owner is the only web-UI user. It asks its own
+  approvals with plain `orchestrator_approval_ask` and its questions as task decisions, and relays other sessions' open
+  questions as web-UI links instead of asking them as text.
+- Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's. Before relaying each link it re-reads the item (`orchestrator_task_get` view open_decisions, or the approvals list) and relays only ones still unanswered; a chat-bound superleader relays no links.
