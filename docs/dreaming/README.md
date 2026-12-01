@@ -42,7 +42,9 @@ instructions. A dream run never posts to a chat room.
   items not tied to a room) with request.md ([change-request.md](change-request.md)) and retro.md;
   the Watermark section is written last; a room examined without items still gets a spec with
   only the Watermark.
-- Tasks per methodology or tooling problem, after a duplicate check.
+- Tasks per methodology or tooling problem, after a duplicate check, each created after its own
+  actionable spec (research.md, plan.md with a mermaid steps block, gate questions) and linked to
+  it; the `dreaming: <project-slug>` bookkeeping task is kind=idea.
 - CONFLICTs: decisions (`decision_ask`) on the task `dreaming: <project-slug>`, created by the
   first run after a duplicate check and reused afterwards.
 - Prompt proposals: `proposal_put` on presets of P with the evidence; the owner answers on the
