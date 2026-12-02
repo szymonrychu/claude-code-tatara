@@ -1,6 +1,6 @@
 ---
 name: park-on-decisions
-description: Park a session cleanly when the work waits on user decisions or access it cannot get: post each question as a task decision, write the resume state, confirm nothing is running and self-close. Use when a spec gate is open, a grant or approval is missing, or the session must not sit idle waiting.
+description: "Park a session cleanly when the work waits on user decisions or access it cannot get: post each question as a task decision, write the resume state, confirm nothing is running and self-close. Use when a spec gate is open, a grant or approval is missing, or the session must not sit idle waiting."
 ---
 
 # Park on decisions

@@ -1,6 +1,6 @@
 ---
 name: impl-hive-loop
-description: Run an approved spec as an implementation hive: a brief file per step, one implementer subagent per step, a mandatory reviewer subagent running mattpocock-skills:code-review, hand-merge after green CI, then hand off to deploy-pin-apply. Use when a hive is told to take an approved spec into implementation.
+description: "Run an approved spec as an implementation hive: a brief file per step, one implementer subagent per step, a mandatory reviewer subagent running mattpocock-skills:code-review, hand-merge after green CI, then hand off to deploy-pin-apply. Use when a hive is told to take an approved spec into implementation."
 ---
 
 # Implementation hive loop
