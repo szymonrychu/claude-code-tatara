@@ -47,7 +47,8 @@ instructions. A dream run never posts to a chat room.
   research.md and a one-node mermaid plan.md saying "No items."
 - Tasks per methodology or tooling problem, after a duplicate check, each created after its own
   actionable spec (plan.md with the real steps, files, acceptance criteria and gate questions and
-  a mermaid steps block, research.md with the evidence) and linked to it; the `dreaming: <project-slug>` bookkeeping task is kind=idea.
+  a mermaid steps block, research.md with the evidence) and linked to it; the
+  `dreaming: <project-slug>` bookkeeping task is kind=idea.
 - CONFLICTs: decisions (`decision_ask`) on the task `dreaming: <project-slug>`, created by the
   first run after a duplicate check and reused afterwards.
 - Prompt proposals: `proposal_put` on presets of P with the evidence; the owner answers on the

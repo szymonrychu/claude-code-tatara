@@ -55,8 +55,8 @@ You lead; you orchestrate. Small lookups you may do yourself, bulk reading is fo
 
 1. Watermarks, one per room: with chat_rooms list the rooms of P; for each room with spec_list
    find the newest spec `dreaming-<room-slug>-*` (labels dreaming), spec_pull it and read the
-   Watermark section of request.md and the items still pending in plan.md. A room with no earlier spec
-   starts at the creation of its oldest session. Material not tied to a room (mind maps, tasks,
+   Watermark section of request.md and the items still pending in plan.md. A room with no earlier
+   spec starts at the creation of its oldest session. Material not tied to a room (mind maps, tasks,
    specs, presets) uses the Watermark of the newest `dreaming-PROJECT_SLUG-*` spec, else the
    start of P.
 2. Budget: call usage(what=current). If the 5-hour window is above 80 percent, stop: file

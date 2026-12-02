@@ -107,7 +107,7 @@ Provided information, Repeatable workflows.
 ## Prompt updates
 
 ### P1 <preset name> (<preset id>)
-- Proposal: <proposal id from proposal_put>
+- Ref: <proposal id from proposal_put>
 - Field: wrapper.system_append | start_prompt
 - Before:
 
