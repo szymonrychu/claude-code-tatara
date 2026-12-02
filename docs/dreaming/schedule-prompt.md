@@ -55,8 +55,8 @@ You lead; you orchestrate. Small lookups you may do yourself, bulk reading is fo
 
 1. Watermarks, one per room: with chat_rooms list the rooms of P; for each room with spec_list
    find the newest spec `dreaming-<room-slug>-*` (labels dreaming), spec_pull it and read the
-   Watermark section of request.md and any items left pending. A room with no earlier spec
-   starts at the creation of its oldest session. Material not tied to a room (mind maps, tasks,
+   Watermark section of request.md and the items still pending in plan.md. A room with no earlier
+   spec starts at the creation of its oldest session. Material not tied to a room (mind maps, tasks,
    specs, presets) uses the Watermark of the newest `dreaming-PROJECT_SLUG-*` spec, else the
    start of P.
 2. Budget: call usage(what=current). If the 5-hour window is above 80 percent, stop: file
@@ -120,23 +120,30 @@ Do these yourself, in P only:
 - Per room with at least one item, a spec `dreaming-<room-slug>-<YYYY-MM-DD>` (date of the run),
   made with spec_push (name and title, the only way to create a spec) and the label dreaming.
   Items not tied to a room go in `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`. A spec is accepted only
-  with research.md (or research/<topic>.md), plan.md and a ```mermaid steps block in plan.md, so
-  each record spec also carries a short research.md (the evidence read) and a plan.md (the steps
-  to apply its pending items, as a mermaid block).
+  with research.md (or research/<topic>.md), plan.md and a ```mermaid steps block in plan.md.
+- request.md holds only the request and motivation: room, sessions and ranges read, previous
+  spec, one short paragraph on why this spec exists (the problems seen, with citations), and the
+  Watermark section. No items in request.md.
+- plan.md is the real plan and holds every item (notes, skills, mind map, prompt updates, tasks
+  filed, CONFLICTs, cleanup actions, pending carried over), each as a numbered step with: id, op,
+  target, before and after text (or the full skill body), evidence citation with trust tier, the
+  ref it produced (task T-n, decision id, proposal id, volume saved), status applied, conflict or
+  pending, and an acceptance criterion (how to verify it is done). End it with a ```mermaid steps
+  block whose nodes are those step ids. Layout: docs/dreaming/change-request.md (workbench
+  repo). Never a plan.md that is only a mermaid block when there are items. research.md is the
+  short evidence read.
 - Improvement specs: for every improvement (a task you file, section 3) create its own spec first
-  with one spec_push (name and title) carrying research.md (or research/<topic>.md) with the
-  evidence, plan.md with a ```mermaid steps block, and the gate questions. Make it actionable:
-  the owner can answer every question or just approve, and the improvement starts. Then create the
-  task linked to it (task_create with spec) and file the questions as decisions on that task
-  (decision_ask). Never create a task without a spec, and never a spec holding only request.md.
+  with one spec_push (name and title) carrying plan.md (the actual plan: steps, files and
+  components touched, acceptance criteria, gate questions, plus a ```mermaid steps block) and
+  research.md (or research/<topic>.md) with the evidence; request.md, if present, only the
+  motivation. Make it actionable: the owner can answer every question or just approve, and the
+  improvement starts. Then create the task linked to it (task_create with spec) and file the
+  questions as decisions on that task (decision_ask). Never create a task without a spec, and
+  never a spec whose plan.md is only a mermaid block.
 - A room examined without items still gets a spec, so its watermark advances and the next run
-  does not reread the same history: request.md with only the Watermark section, plus a one-line
-  research.md (what was read) and a plan.md holding a one-node ```mermaid block (the gate
-  refuses a spec without them).
-- Document request.md in the layout of docs/dreaming/change-request.md (workbench repo): items
-  with an id, an op, a target, before and after text, an evidence citation and a status
-  applied, conflict or pending; sections Notes, Skills, Mind map, Prompt updates, Tasks filed,
-  CONFLICTs, Pending carried over, Watermark. Push with spec_push.
+  does not reread the same history: request.md with the Watermark section, a one-line
+  research.md (what was read) and a plan.md with a one-node ```mermaid block and the line "No
+  items." (the gate refuses a spec without them).
 - Document retro.md: how the prompts and skills of the room are written, what worked, what to
   change, with citations.
 - The Watermark section of a room is written last, only when every subagent of that room finished
@@ -149,7 +156,7 @@ Do these yourself, in P only:
   dreaming). Find it with task_list first; if missing, create it after a duplicate check with
   kind=idea (a bookkeeping task needs no spec); reuse it every night. Before each decision_ask, task_get the task and the CONFLICTs of the earlier
   specs: if the same conflict (same target and the same two sides) already has an open decision,
-  ask nothing new, carry it as pending with that decision id in request.md. Only a conflict with
+  ask nothing new, carry it as pending with that decision id in plan.md. Only a conflict with
   new evidence gets a new decision, citing the old one. Options come from the two sides;
   recommend the better evidenced one.
 - Prompt proposals: proposal_put on the presets of P, with a reason citing the evidence. The
@@ -167,9 +174,9 @@ Do these yourself, in P only:
 - Discard sessions of P that are idle or finished (session_discard), never a superleader
   session and never your own.
 - Archive stale specs (spec_update status archived) and stale tasks of P (task_update status
-  dropped or done). Give each action a one-line reason in request.md.
+  dropped or done). Give each action a one-line reason as a plan.md step.
 - A discard the orchestrator refuses (busy, outside P) means skip it and report it in
-  request.md; never retry or force.
+  plan.md; never retry or force.
 - Then call self_close and do nothing else. The preset's autoclose lifetime is the fallback.
 
 ---
