@@ -39,13 +39,15 @@ instructions. A dream run never posts to a chat room.
 - Mind map: nodes, edges and notes in the maps of P.
 - Skills, rules, scripts: edited in place, then `volume_save` per changed volume.
 - Spec `dreaming-<room-slug>-<YYYY-MM-DD>` per room (`dreaming-<project-slug>-<YYYY-MM-DD>` for
-  items not tied to a room) with request.md ([change-request.md](change-request.md)), retro.md,
-  research.md (evidence read) and plan.md with a mermaid steps block; the Watermark section is
-  written last; a room examined without items still gets a spec with request.md holding only the
-  Watermark, a one-line research.md and a one-node mermaid plan.md.
+  items not tied to a room) in the layout of [change-request.md](change-request.md): request.md
+  holds only the request and motivation plus the Watermark (written last); plan.md is the real
+  plan, every item a numbered step with evidence, ref, status and an acceptance criterion, plus
+  a mermaid steps block (never a mermaid block alone); research.md (evidence read) and retro.md.
+  A room examined without items still gets a spec: request.md with the Watermark, a one-line
+  research.md and a one-node mermaid plan.md saying "No items."
 - Tasks per methodology or tooling problem, after a duplicate check, each created after its own
-  actionable spec (research.md, plan.md with a mermaid steps block, gate questions) and linked to
-  it; the `dreaming: <project-slug>` bookkeeping task is kind=idea.
+  actionable spec (plan.md with the real steps, files, acceptance criteria and gate questions and
+  a mermaid steps block, research.md with the evidence) and linked to it; the `dreaming: <project-slug>` bookkeeping task is kind=idea.
 - CONFLICTs: decisions (`decision_ask`) on the task `dreaming: <project-slug>`, created by the
   first run after a duplicate check and reused afterwards.
 - Prompt proposals: `proposal_put` on presets of P with the evidence; the owner answers on the
@@ -96,5 +98,5 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
 - Edit schedule-prompt.md here first and land it through a PR. Then update the prompt of every
   `dream-<project-slug>` schedule in the same operation (`schedule(action=update)`, slug
   substituted, previewed), so the copies do not drift.
-- Change the layout of the specs in change-request.md; the prompt names it.
+- Change the layout of request.md and plan.md in change-request.md; the prompt names it.
 - Dreaming proposes prompt changes for the presets of P as proposals, never as direct edits.
