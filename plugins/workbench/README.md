@@ -148,6 +148,10 @@ research-code-external          the change has known analogues (protocol, parser
 research-papers                 the problem has a scientific or algorithmic core, or the user names a paper
 research-docs                   a library, framework, provider or platform API is used in a new way, upgraded, or touched in >= 3 call sites
 pill                            a cited study PDF on a topic: research agents, optional pod measurements, SVG figures, pure-pip render, kubectl cp into a pod mounting the books dir
+deploy-pin-apply                land reviewed component PRs, release them, pin in agents-helmfile, apply, soak, bump superrepo pointers
+park-on-decisions               park a session that waits on user decisions or access: post task decisions, write resume state, self-close
+research-to-task-comment        answer a research question with parallel read-only subagents, one merged task comment, short summary to the requester
+impl-hive-loop                  run an approved spec as an implementation hive: a brief and implementer per step, reviewer, hand-merge, then deploy-pin-apply
 ```
 
 `init` is the entry point of a fresh clone: it asks the questions, confirms any forge
