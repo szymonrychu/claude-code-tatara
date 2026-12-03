@@ -65,3 +65,7 @@
 	path = code/agents-mindmap
 	url = https://github.com/szymonrychu/agents-mindmap.git
 	branch = main
+[submodule "agents-openwebui-connector"]
+	path = code/agents-openwebui-connector
+	url = https://github.com/szymonrychu/agents-openwebui-connector.git
+	branch = main
