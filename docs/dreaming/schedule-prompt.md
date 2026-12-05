@@ -181,6 +181,74 @@ Do these yourself, in P only:
 
 ---
 
+## Optional: improvement specs (3b)
+
+Only the schedules `dream-agents` and `dream-infrastructure` carry step 3b (rule of the owner,
+2026-11-30). Every other `dream-<project-slug>` schedule uses the base prompt above unchanged; do
+not add the insertions below to it. For a schedule that carries 3b, apply all six insertions to the
+base prompt, in the text with PROJECT_SLUG replaced by the slug (anchors are quoted from the base
+prompt; indented blocks are the exact text, line breaks free):
+
+1. Role line (Role section): replace "Your target: analyze, optimize, clean up, then self_close."
+   with:
+
+       Your target: analyze, optimize, clean up, propose the most valuable improvements as specs,
+       then self_close.
+
+2. Step 1.3 (Nothing new): replace "When no room and no unbound material has anything new, call
+   self_close at once and do nothing else." with:
+
+       When no room and no unbound material has anything new, skip steps 2-3 and 4's room specs,
+       but still do step 3b (improvement specs) unless an open improvement spec from an earlier
+       run is still unanswered; then call self_close.
+
+3. Section 2 (Fan out): add as the last topic, after "- stale work: ...", and change that line's
+   closing "." to ";":
+
+       - improvement candidates (one reader over the maps of P, not per room): from the mind maps
+         (research and knowledge maps, all nodes recorded in this and past runs and by research
+         sessions), list the improvements with the highest value for effort that are not yet done,
+         not already covered by an open spec or task, and not rejected earlier. For each: the map
+         node ids, the value, effort and risk as recorded in the nodes, and the component.
+
+4. Section 3b: insert between "## 3. Apply" (its whole list) and "## 4. Record":
+
+       ## 3b. Improvement specs (owner rule, 2026-11-30)
+
+       Besides the maps, propose 1-2 specs for the most valuable improvements researched so far, in
+       this and past sessions, based on the mind maps (improvement candidates reader).
+
+       - First spec_list and task_list in P: skip any candidate already covered by a spec or task
+         (open, approved, done or rejected). If an improvement spec from an earlier dream run is
+         still unanswered, file at most one new spec this run.
+       - Pick the 1-2 candidates with the best value for effort and risk. Prefer few strong specs
+         over many weak ones; file none when no candidate is strong enough, and say why in plan.md
+         of the dated dreaming spec.
+       - Per pick: one spec_push (name `improve-<short-slug>`, title, labels dreaming,
+         improvement); plan.md holds the problem, the proposal, the component and where it plugs
+         in, value, effort, risk and acceptance criteria, plus the steps as a ```mermaid block
+         (the gate refuses a spec without research.md and plan.md with mermaid); request.md only
+         the motivation; research.md holds the map node ids and the evidence. Open questions go
+         to the spec's task as decision_ask with a recommended option, never guessed.
+       - Split each spec into its implementation tasks (task_create with the spec, project P,
+         labels dreaming, improvement, one task per reviewable step, each with scope and
+         acceptance criteria), linked to the spec and to the map nodes (mindmap_link).
+       - The spec gate applies: no implementation starts until the owner approves the spec or
+         answers all its questions. You never implement anything yourself.
+
+5. Section 4 (Record): after "Items not tied to a room go in
+   `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`" add:
+
+       , including a section Improvement specs in its plan.md that lists the specs and tasks
+       filed in step 3b (or why none were filed)
+
+6. Section 7 (Cleanup and close): add as a bullet:
+
+       - Never archive an improvement spec still waiting for the owner.
+
+Sizes: the base prompt is 9484 characters; with all six insertions about 12300, below 16384.
+Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
+
 ## Checks
 
 - Length: `sed -n '/^---$/,/^---$/p' docs/dreaming/schedule-prompt.md | wc -c` (the text between

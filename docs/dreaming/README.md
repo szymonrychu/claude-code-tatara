@@ -99,5 +99,7 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
 - Edit schedule-prompt.md here first and land it through a PR. Then update the prompt of every
   `dream-<project-slug>` schedule in the same operation (`schedule(action=update)`, slug
   substituted, previewed), so the copies do not drift.
+- The step 3b (improvement specs) block applies only to the schedules listed in the section
+  "Optional: improvement specs (3b)" of schedule-prompt.md; do not add it to the others.
 - Change the layout of request.md and plan.md in change-request.md; the prompt names it.
 - Dreaming proposes prompt changes for the presets of P as proposals, never as direct edits.
