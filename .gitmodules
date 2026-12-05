@@ -69,3 +69,7 @@
 	path = code/agents-openwebui-connector
 	url = https://github.com/szymonrychu/agents-openwebui-connector.git
 	branch = main
+[submodule "code/any-rag"]
+	path = code/any-rag
+	url = https://github.com/szymonrychu/any-rag
+	branch = main
