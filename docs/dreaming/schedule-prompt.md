@@ -198,9 +198,10 @@ prompt; indented blocks are the exact text, line breaks free):
 2. Step 1.3 (Nothing new): replace "When no room and no unbound material has anything new, call
    self_close at once and do nothing else." with:
 
-       When no room and no unbound material has anything new, skip steps 2-3 except the improvement candidates reader, and
-       4's room specs, but still do step 3b (improvement specs) unless an open improvement spec from an earlier
-       run is still unanswered; then call self_close.
+       When no room and no unbound material has anything new, skip steps 2-3 (keeping only the
+       improvement candidates reader) and 4's room specs, but still do step 3b (improvement
+       specs) unless an open improvement spec from an earlier run is still unanswered; then call
+       self_close.
 
 3. Section 2 (Fan out): add as the last topic, after "- stale work: ...", and change that line's
    closing "." to ";":
@@ -243,12 +244,13 @@ prompt; indented blocks are the exact text, line breaks free):
        filed in step 3b (or why none were filed; this outcome counts as an item of the unbound material, so
        section 4 always creates that dated spec on a 3b run)
 
-6. Section 7 (Cleanup and close): add as a bullet:
+6. Section 7 (Cleanup and close): insert as a bullet right before the last bullet
+   ("- Then call self_close ...") of section 7:
 
        - Never archive an improvement spec still waiting for the owner.
 
 Sizes: the base prompt is 9485 characters (wc -c of the text strictly between the two `---` lines,
-blank lines included); with all six insertions about 12160 (measured with wc -c, PROJECT_SLUG=infrastructure), below 16384.
+blank lines included); with all six insertions 12175 (measured with wc -c, PROJECT_SLUG=infrastructure), below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks
