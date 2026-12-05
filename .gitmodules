@@ -71,5 +71,5 @@
 	branch = main
 [submodule "code/any-rag"]
 	path = code/any-rag
-	url = https://github.com/szymonrychu/any-rag
+	url = https://github.com/szymonrychu/any-rag.git
 	branch = main
