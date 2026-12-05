@@ -223,7 +223,7 @@ prompt; indented blocks are the exact text, line breaks free):
          still unanswered, file at most one new spec this run.
        - Pick the 1-2 candidates with the best value for effort and risk. Prefer few strong specs
          over many weak ones; file none when no candidate is strong enough, and say why in plan.md
-         of the dated dreaming spec.
+         of the dated dreaming spec (step 3b creates that spec if the run has none yet).
        - Per pick: one spec_push (name `improve-<short-slug>`, title, labels dreaming,
          improvement); plan.md holds the problem, the proposal, the component and where it plugs
          in, value, effort, risk and acceptance criteria, plus the steps as a ```mermaid block
@@ -240,13 +240,15 @@ prompt; indented blocks are the exact text, line breaks free):
    `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`" add:
 
        , including a section Improvement specs in its plan.md that lists the specs and tasks
-       filed in step 3b (or why none were filed)
+       filed in step 3b (or why none were filed; step 3b creates that dated spec if the run has none
+       yet)
 
 6. Section 7 (Cleanup and close): add as a bullet:
 
        - Never archive an improvement spec still waiting for the owner.
 
-Sizes: the base prompt is 9484 characters; with all six insertions about 12300, below 16384.
+Sizes: the base prompt is 9485 characters (wc -c of the text strictly between the two `---` lines,
+blank lines included); with all six insertions about 12300, below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks
