@@ -198,8 +198,8 @@ prompt; indented blocks are the exact text, line breaks free):
 2. Step 1.3 (Nothing new): replace "When no room and no unbound material has anything new, call
    self_close at once and do nothing else." with:
 
-       When no room and no unbound material has anything new, skip steps 2-3 and 4's room specs,
-       but still do step 3b (improvement specs) unless an open improvement spec from an earlier
+       When no room and no unbound material has anything new, skip steps 2-3 except the improvement candidates reader, and
+       4's room specs, but still do step 3b (improvement specs) unless an open improvement spec from an earlier
        run is still unanswered; then call self_close.
 
 3. Section 2 (Fan out): add as the last topic, after "- stale work: ...", and change that line's
@@ -223,7 +223,7 @@ prompt; indented blocks are the exact text, line breaks free):
          still unanswered, file at most one new spec this run.
        - Pick the 1-2 candidates with the best value for effort and risk. Prefer few strong specs
          over many weak ones; file none when no candidate is strong enough, and say why in plan.md
-         of the dated dreaming spec (step 3b creates that spec if the run has none yet).
+         of the dated dreaming spec (section 4 creates it; this outcome counts as an item of the unbound material, so a 3b run always has that spec).
        - Per pick: one spec_push (name `improve-<short-slug>`, title, labels dreaming,
          improvement); plan.md holds the problem, the proposal, the component and where it plugs
          in, value, effort, risk and acceptance criteria, plus the steps as a ```mermaid block
@@ -240,15 +240,15 @@ prompt; indented blocks are the exact text, line breaks free):
    `dreaming-PROJECT_SLUG-<YYYY-MM-DD>`" add:
 
        , including a section Improvement specs in its plan.md that lists the specs and tasks
-       filed in step 3b (or why none were filed; step 3b creates that dated spec if the run has none
-       yet)
+       filed in step 3b (or why none were filed; this outcome counts as an item of the unbound material, so
+       section 4 always creates that dated spec on a 3b run)
 
 6. Section 7 (Cleanup and close): add as a bullet:
 
        - Never archive an improvement spec still waiting for the owner.
 
 Sizes: the base prompt is 9485 characters (wc -c of the text strictly between the two `---` lines,
-blank lines included); with all six insertions about 12300, below 16384.
+blank lines included); with all six insertions about 12160 (measured with wc -c, PROJECT_SLUG=infrastructure), below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks
