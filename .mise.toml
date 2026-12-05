@@ -46,6 +46,7 @@ run = [
   "mise run --cd code/agents-vault test",
   "mise run --cd code/agents-mindmap test",
   "mise run --cd code/agents-openwebui-connector test",
+  "mise run --cd code/any-rag test",
 ]
 
 [tasks."code:lint"]
@@ -69,6 +70,7 @@ run = [
   "mise run --cd code/agents-vault lint",
   "mise run --cd code/agents-mindmap lint",
   "mise run --cd code/agents-openwebui-connector lint",
+  "mise run --cd code/any-rag lint",
 ]
 
 [tasks."code:fmt"]
@@ -92,5 +94,6 @@ run = [
   "mise run --cd code/agents-vault fmt",
   "mise run --cd code/agents-mindmap fmt",
   "mise run --cd code/agents-openwebui-connector fmt",
+  "mise run --cd code/any-rag fmt",
 ]
 # workbench:code-tasks:end
