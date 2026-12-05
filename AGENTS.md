@@ -46,7 +46,6 @@ A Python reimplementation of tatara-new: a decentralised set of small microservi
 | agents-boox-sketch | kotlin | Kotlin Android app for BOOX e-ink tablets: pen board with pages, multi-page sketch upload to agents-app-connector, spec panel, hand-off; signed APKs on GitHub Releases | `mise run --cd code/agents-boox-sketch test` |
 | agents-vault | python | Python microservice with its own Postgres that owns secret values: write-only versioned entries stored as immutable Kubernetes Secrets, entry labels, per-session pins and garbage collection; users manage entries on the web listener, the orchestrator resolves and pins references on the service listener | `mise run --cd code/agents-vault test` |
 | agents-mindmap | python | Python microservice with its own Postgres (pgvector) that stores research mind maps per project: nodes, versioned growth, edges, links to tasks and specs, directions, full-text and semantic search, an outbox notifier and an embedder; three listeners (web, delegate, service) behind the orchestrator relay | `mise run --cd code/agents-mindmap test` |
-| agents-openwebui-connector | python | Python microservice with its own Postgres that bridges agent sessions to Open WebUI channels as an Open WebUI App and serves HTML/JS artifacts | `mise run --cd code/agents-openwebui-connector test` |
 | any-rag | go | Standalone system-agnostic RAG tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC and push/pull sync | `mise run --cd code/any-rag test` |
 
 ## Component hard rules
