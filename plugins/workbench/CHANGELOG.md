@@ -1,5 +1,65 @@
 # Changelog
 
+## v5.3.0 - 2026-12-06
+
+### Features
+
+- rules: usage limit notices (S-101) (ca83357)
+- skills: deploy-pin-apply, park-on-decisions, research-to-task-comment, impl-hive-loop (643096e)
+- add any-rag submodule and Go exception to hard rules (897fb25)
+- workbench: review evidence gate in skills and SubagentStop hook (S-217) (2d7f628)
+
+### Fixes
+
+- skills: quote frontmatter descriptions, clean up apply worktree (a2ecf99)
+- workbench: review-evidence findings (S-217) (9799ee9)
+
+### Other
+
+- chore: submodules: bump wrapper, orchestrator, tatara-plugins, helmfile pointers for S-100 (0e1bf99)
+- chore: submodules: bump wrapper, orchestrator, helmfile pointers for S-113 (dcaae3b)
+- chore: submodules: bump orchestrator to v15.5.2 and helmfile pin for S-113 fix wave (e3745ab)
+- chore: submodules: bump orchestrator to v15.5.5, tatara-plugins, helmfile pin for S-114 (c70febb)
+- chore: submodules: bump agents-common v0.24.0, schedule v0.11.0, webhook v0.6.0, web v2.4.0, helmfile pins for S-101 (a42a6e3)
+- chore: submodules: bump orchestrator v15.6.2, web v2.4.1, helmfile pins for S-101 final review (d19e7f4)
+- chore: submodules: bump agents-web v5.2.2, helmfile pin for S-127 (ca1f805)
+- docs: dreaming: spec first with research and plan, then task linked to it (fdbc319)
+- docs: rules: spec first with research and plan, then the task linked to it (S-140) (5fbe989)
+- chore: submodules: bump agents-web v5.7.0, helmfile pin for S-139 (dfbc6a2)
+- chore: submodules: bump agents-web to include S-139 phone tab test (c730e49)
+- docs: dreaming: watermark-only dream spec carries research.md and plan.md (T-925) (b4e75df)
+- docs: rules: chat-bound sessions ask questions and approvals in chat (T-945) (44d46e8)
+- docs: rules: reconcile superleader approval relay with chat-bound rule (575e780)
+- docs: rules: except chat-bound sessions from numbered-line ban (0237567)
+- chore: submodules: bump agents-taskboard, agents-web, agents-helmfile to main (S-141 T-924) (36af6d4)
+- docs: rules: spec status in_progress is server-set (S-182) (862b978)
+- chore: code: bump agents-helmfile, agents-taskboard, agents-web pointers (S-182, S-183) (a99b687)
+- docs: flow: implementation hives claim spec and update step tasks (752565c)
+- docs: flow: item 8 first-turn spec claim and step lifecycle (4eb8881)
+- docs: flow: name live plan step tools in items 7 and 8 (652d7d6)
+- chore: code: bump pointers for S-183 (orchestrator v15.9.0, plugins v0.72.0, helmfile #260) (b118d34)
+- docs: rules: owner DM is not chat-bound; relay only unanswered links (6bd007b)
+- docs: workbench: list the S-196 skills in the plugin README (21a7dc9)
+- docs: dreaming: items go to plan.md as a real plan, request.md holds only the request (191fa22)
+- docs: dreaming: wrap lines, ref on prompt-update steps (c83c2d5)
+- chore: pointers: agents-matrix-connector v2.2.1, agents-helmfile pin (S-203) (7ad9121)
+- chore: workbench: add component agents-openwebui-connector (5195dbb)
+- chore: pointers: S-214 Open WebUI session chat pins (789308d)
+- chore: pointers: S-215 session event hooks (orchestrator v15.12.0, taskboard v0.21.1, plugins, helmfile pin) (4c462f1)
+- chore: pointers: agents-helmfile S-128 soak memory (3160d64) (a503dae)
+- docs: dreaming: optional step 3b (improvement specs) for dream-agents and dream-infrastructure (00499ac)
+- docs: dreaming: 3b creates the dated spec if missing; fix measured base size (c2fb5cf)
+- docs: dreaming: 3b never creates the dated spec; keep candidates reader on empty runs; measured size (60b5b6e)
+- docs: dreaming: clarify 3b insertions 2 and 6, measured size (612949f)
+- docs: dreaming: 3b insertion 2 runs step 4 dated spec; rewrap; measured size (06ffc4c)
+- chore: code: bump agents-boox-sketch to v0.23.0 (S-140 spec field on task create) (b5cc928)
+- docs: record any-rag component, mise aggregates, gitmodules url (bea4da1)
+- chore: submodules: bump orchestrator, wrapper, helmfile for S-186 (fe6b911)
+- chore: submodules: bump wrapper 0.25.4 and helmfile pin (S-186 T-1069) (2849c08)
+- chore: remove agents-openwebui-connector component (S-219 step 7) (ea8ead2)
+- chore: submodules: bump S-219 pointers (orch 16.1.0, web 5.15.1, plugins v0.75.1, helmfile 881ba1f) (c80f9de)
+- chore: submodules: bump any-rag to v0.1.0 (5b62196, S-229) (eb14780)
+
 ## v5.2.0 - 2026-11-28
 
 ### Features
