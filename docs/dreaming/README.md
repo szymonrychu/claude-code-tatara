@@ -79,7 +79,7 @@ P). Keep it current.
 | 8f607d19 | `dream-<project-slug>` |
 | 45325158 | `dream-<project-slug>` |
 | 9f987216 | `dream-<project-slug>` |
-| d229f983 | `dream-<project-slug>` |
+| 19e6503e | `dream-<project-slug>` |
 
 Add one row per project that dreams; the schedule is always `dream-<project-slug>`.
 
@@ -101,5 +101,7 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
   substituted, previewed), so the copies do not drift.
 - The step 3b (improvement specs) block applies only to the schedules listed in the section
   "Optional: improvement specs (3b)" of schedule-prompt.md; do not add it to the others.
+- Some schedules carry owner customizations that live only in their schedule rows, so a schedule-prompt.md change is merged into those rows by
+  hand (3-way), never overwritten.
 - Change the layout of request.md and plan.md in change-request.md; the prompt names it.
 - Dreaming proposes prompt changes for the presets of P as proposals, never as direct edits.
