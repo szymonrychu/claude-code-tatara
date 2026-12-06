@@ -102,11 +102,12 @@ def main(payload):
         invoked, final = inspect(path)
         if not invoked:
             return None
-        last = payload.get("last_assistant_message")
         if handback:
             final = report
-        elif isinstance(last, str) and last.strip():
-            final = last
+        else:
+            last = payload.get("last_assistant_message")
+            if isinstance(last, str) and last.strip():
+                final = last
         reason = _missing(final)
         if not reason:
             return None
