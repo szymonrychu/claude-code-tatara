@@ -33,6 +33,7 @@ ALL = [
     "protect_files.py",
     "bash-output-filter.py",
     "agent-usage-recorder.py",
+    "review-evidence.py",
 ]
 
 

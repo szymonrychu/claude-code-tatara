@@ -14,6 +14,7 @@ HOOKS = Path(__file__).resolve().parents[1]
 HOOK = HOOKS / "agent-usage-recorder.py"
 PLUGIN_JSON = HOOKS.parent / ".claude-plugin" / "plugin.json"
 RECORDER_CMD = 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/agent-usage-recorder.py"'
+EVIDENCE_CMD = 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/review-evidence.py"'
 
 
 def run_hook(stdin, root=None):
@@ -315,7 +316,8 @@ def test_plugin_json_registers_recorder():
         assert entries[0]["command"] == RECORDER_CMD
         assert entries[0]["type"] == "command"
         assert entries[0]["timeout"] == 10
-    assert [h["command"] for h in _commands(hooks, "SubagentStop")] == [RECORDER_CMD]
+    stop = [h["command"] for h in _commands(hooks, "SubagentStop")]
+    assert stop == [RECORDER_CMD, EVIDENCE_CMD]
     assert [h["command"] for h in _commands(hooks, "SubagentStart")] == [RECORDER_CMD]
 
 
