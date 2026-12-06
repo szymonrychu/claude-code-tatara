@@ -21,4 +21,4 @@ Never sit idle waiting for an answer. Put the questions where the user answers t
 ## On resume
 
 - Re-read each decision's answer from the task (`orchestrator_task_get` open_decisions and decisions). Never take an answer from a summary or handoff.
-- If a grant was answered yes but the check still fails, re-ask once with the evidence, record the state on the task, then park again.
+- If the superleader reports a grant applied but the check still fails, report that to the superleader once, with the failing check, record the state on the task, then park again.
