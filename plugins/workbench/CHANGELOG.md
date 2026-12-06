@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.3.1 - 2026-12-06
+
+### Fixes
+
+- workbench: gate SubagentHandback on review evidence (S-217) (65a5793)
+- workbench: review findings on handback gate (S-217) (717884d)
+
 ## v5.3.0 - 2026-12-06
 
 ### Features
