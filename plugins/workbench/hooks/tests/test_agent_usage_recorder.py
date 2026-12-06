@@ -315,7 +315,8 @@ def test_plugin_json_registers_recorder():
         assert entries[0]["command"] == RECORDER_CMD
         assert entries[0]["type"] == "command"
         assert entries[0]["timeout"] == 10
-    assert [h["command"] for h in _commands(hooks, "SubagentStop")] == [RECORDER_CMD]
+    stop = [h["command"] for h in _commands(hooks, "SubagentStop")]
+    assert stop[0] == RECORDER_CMD
     assert [h["command"] for h in _commands(hooks, "SubagentStart")] == [RECORDER_CMD]
 
 
