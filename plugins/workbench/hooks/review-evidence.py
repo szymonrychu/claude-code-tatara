@@ -65,6 +65,9 @@ def main(payload):
         invoked, final = inspect(path)
         if not invoked:
             return None
+        last = payload.get("last_assistant_message")
+        if isinstance(last, str) and last.strip():
+            final = last
         missing = []
         if not HEADING.search(final):
             missing.append("a `## Standards` or `## Spec` heading")
