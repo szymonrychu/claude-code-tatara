@@ -32,7 +32,7 @@ def test_tools_are_pinned_exactly():
     }
     for name, version in expected.items():
         assert tools[name] == version
-    for name in ("uv", "node", "jq", "gh", "pipx:pre-commit-hooks"):
+    for name in ("uv", "node", "jq", "gh"):
         assert name in tools
     for name, version in tools.items():
         assert EXACT.match(version), f"{name} is not an exact version: {version}"

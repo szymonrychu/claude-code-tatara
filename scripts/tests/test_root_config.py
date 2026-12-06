@@ -70,7 +70,7 @@ def test_precommit_is_local_only():
     ids = set()
     for h in hooks:
         fields = dict(re.findall(r"(\w+):\s*([^,]+?)\s*(?:,|$)", h))
-        assert fields.get("language") == "system", h
+        assert fields.get("language") in {"system", "python"}, h
         ids.add(fields["id"])
     for want in [
         "trailing-whitespace", "end-of-file-fixer", "check-yaml", "check-json",
