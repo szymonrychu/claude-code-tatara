@@ -45,6 +45,17 @@
             "statusMessage": "Checking protected paths..."
           }
         ]
+      },
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/review-evidence.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking review evidence..."
+          }
+        ]
       }
     ],
     "PostToolUse": [

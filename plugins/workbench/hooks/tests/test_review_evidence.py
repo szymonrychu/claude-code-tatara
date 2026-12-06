@@ -97,3 +97,58 @@ def test_fails_open(tmp_path, kind):
     }[kind]
     proc = run_hook(stdin)
     assert proc.returncode == 0 and proc.stdout == ""
+
+
+def handback(message, **extra):
+    base = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "SubagentHandback",
+        "tool_input": {"message": message},
+    }
+    return dict(base, **extra)
+
+
+GOOD = "## Standards\nCommit range: a1..b2\nno findings"
+
+
+def test_handback_without_evidence_is_denied(tmp_path):
+    path = write(tmp_path / "t.jsonl", [skill_call()])
+    proc = run_hook(handback("all good", agent_transcript_path=path))
+    assert proc.returncode == 0
+    out = json.loads(proc.stdout)["hookSpecificOutput"]
+    assert out["hookEventName"] == "PreToolUse"
+    assert out["permissionDecision"] == "deny"
+    assert "Review evidence missing" in out["permissionDecisionReason"]
+
+
+def test_handback_with_evidence_passes(tmp_path):
+    path = write(tmp_path / "t.jsonl", [skill_call()])
+    proc = run_hook(handback(GOOD, agent_transcript_path=path))
+    assert proc.returncode == 0 and proc.stdout == ""
+
+
+def test_handback_without_skill_passes(tmp_path):
+    path = write(tmp_path / "t.jsonl", [text_turn("hi")])
+    proc = run_hook(handback("all good", agent_transcript_path=path))
+    assert proc.returncode == 0 and proc.stdout == ""
+
+
+def test_handback_derives_transcript_path(tmp_path):
+    sub = tmp_path / "sess1" / "subagents"
+    sub.mkdir(parents=True)
+    write(sub / "agent-a7.jsonl", [skill_call()])
+    stdin = handback("all good", transcript_path=str(tmp_path / "sess1.jsonl"), agent_id="a7")
+    out = json.loads(run_hook(stdin).stdout)["hookSpecificOutput"]
+    assert out["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize("kind", ["no-agent", "no-message", "other-tool"])
+def test_handback_fails_open(tmp_path, kind):
+    path = write(tmp_path / "t.jsonl", [skill_call()])
+    stdin = {
+        "no-agent": handback("x", transcript_path=str(tmp_path / "s.jsonl")),
+        "no-message": dict(handback("x", agent_transcript_path=path), tool_input={}),
+        "other-tool": dict(handback("x", agent_transcript_path=path), tool_name="Bash"),
+    }[kind]
+    proc = run_hook(stdin)
+    assert proc.returncode == 0 and proc.stdout == ""

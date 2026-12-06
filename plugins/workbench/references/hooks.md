@@ -10,7 +10,7 @@ rule mechanical. They ship with the plugin (`.claude-plugin/plugin.json`).
 | `protect_files.py` | PreToolUse/Edit,Write | blocks edits to secrets, state files, `.git` and encrypted-secret files, and any edit that adds an em dash (U+2014) |
 | `format-file.sh` | PostToolUse/Edit,Write | formats the edited file when a formatter for its language is installed |
 | `agent-usage-recorder.py` | SubagentStart and SubagentStop | records each subagent's time, model and tokens to `.logs/agents/<agentId>.json` in the main checkout (the usage record below); never blocks |
-| `review-evidence.py` | SubagentStop | blocks a subagent that invoked `mattpocock-skills:code-review` unless its final report has a `## Standards` or `## Spec` heading and a `Commit range: <base>..<head>` line; fails open |
+| `review-evidence.py` | SubagentStop and PreToolUse `SubagentHandback` | blocks a subagent that invoked `mattpocock-skills:code-review` unless its final report has a `## Standards` or `## Spec` heading and a `Commit range: <base>..<head>` line; fails open |
 
 ## The em dash check
 
