@@ -1,15 +1,16 @@
-# Every hook is local and calls a mise-pinned tool: no github.com egress needed.
+# Every hook is local, so no github.com egress is needed. ruff, shellcheck and gitleaks run
+# mise-pinned tools; the generic hooks are python hooks in a pre-commit-managed venv built from PyPI.
 default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
-      - {id: trailing-whitespace, name: trailing whitespace, entry: mise exec -- trailing-whitespace-fixer, language: system, types: [text]}
-      - {id: end-of-file-fixer, name: end of file, entry: mise exec -- end-of-file-fixer, language: system, types: [text]}
-      - {id: check-yaml, name: check yaml, entry: mise exec -- check-yaml, language: system, types: [yaml]}
-      - {id: check-json, name: check json, entry: mise exec -- check-json, language: system, types: [json]}
-      - {id: check-toml, name: check toml, entry: mise exec -- check-toml, language: system, types: [toml]}
-      - {id: check-merge-conflict, name: check merge conflict, entry: mise exec -- check-merge-conflict, language: system, types: [text]}
-      - {id: check-added-large-files, name: check large files, entry: mise exec -- check-added-large-files, language: system}
+      - {id: trailing-whitespace, name: trailing whitespace, entry: trailing-whitespace-fixer, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [text]}
+      - {id: end-of-file-fixer, name: end of file, entry: end-of-file-fixer, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [text]}
+      - {id: check-yaml, name: check yaml, entry: check-yaml, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [yaml]}
+      - {id: check-json, name: check json, entry: check-json, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [json]}
+      - {id: check-toml, name: check toml, entry: check-toml, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [toml]}
+      - {id: check-merge-conflict, name: check merge conflict, entry: check-merge-conflict, language: python, additional_dependencies: [pre-commit-hooks==6.0.0], types: [text]}
+      - {id: check-added-large-files, name: check large files, entry: check-added-large-files, language: python, additional_dependencies: [pre-commit-hooks==6.0.0]}
       - {id: ruff, name: ruff, entry: mise exec -- ruff check --fix, language: system, types: [python]}
       - {id: ruff-format, name: ruff format, entry: mise exec -- ruff format, language: system, types: [python]}
       - {id: shellcheck, name: shellcheck, entry: mise exec -- shellcheck, language: system, types: [shell]}
