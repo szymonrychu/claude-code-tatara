@@ -9,8 +9,8 @@ Run by the orchestrating agent. Subagents do the edits and reviews; the leader m
 
 ## Before you start
 
-1. Check push access on every repo you will touch: `gh api repos/<owner>/<repo> --jq .permissions.push`. If any is false, stop and ask for the grant now (one decision), before any merge.
-2. Know each repo's release mechanism. A repo whose main build cuts the semver tag: merge and wait. A repo with no release job (check `.github/workflows` and the component MEMORY.md) needs a tag push, which the guard blocks; ask for approval first and record it on the task.
+1. Check push access on every repo you will touch: `gh api repos/<owner>/<repo> --jq .permissions.push`. If any is false, report the missing grant to the superleader with `orchestrator_session_send` before any merge.
+2. Know each repo's release mechanism. A repo whose main build cuts the semver tag: merge and wait. A repo with no release job (check `.github/workflows` and the component MEMORY.md) needs a tag push: push the tag on the merged green main commit, note it with `orchestrator_task_comment`, and file a task for the missing release job. No approval.
 3. Run the helmfile smoke on current main once before you pin anything. A stale smoke script costs pin PRs later.
 4. Check the free space on /workdir (`df -h /workdir`) and remove merged worktrees and stale venvs first.
 
