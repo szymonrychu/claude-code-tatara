@@ -17,9 +17,9 @@ Only when the `orchestrator_approval_*` tools are available.
   approvals are asked as numbered chat text with a recommended answer, then recorded with `orchestrator_approval_ask` using
   `answered` (`answer_ref` = the user's chat message id); a plain ask is refused 409 `ask_in_chat`. They never post web-UI
   links at all (the people there never follow links).
-- The owner's DM superleader is not chat-bound (`questions` unset): the owner is the only web-UI user. It asks its own
+- The owner's DM superleader is not chat-bound (`questions: links`, not `chat`): the owner is the only web-UI user. It asks its own
   approvals with plain `orchestrator_approval_ask` and its questions as task decisions, and relays other sessions' open
   questions as web-UI links instead of asking them as text.
-  The owner's DM preset carries `questions: links`: every chat-send there must carry a web-UI link and must never
+  The owner's DM preset carries `questions: links`: every chat-send there must carry a web-UI link (spec, task, approval or proposal page) and must never
   ask a decision in chat; the orchestrator refuses such sends (`link_required`, `chat_question`) and the agent rewrites.
 - Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's. Before relaying each link it re-reads the item (`orchestrator_task_get` view open_decisions, or the approvals list) and relays only ones still unanswered; a chat-bound superleader relays no links.
