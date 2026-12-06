@@ -4,11 +4,11 @@ audience: leader
 
 # Approvals
 
-Only when the `orchestrator_approval_*` tools are available.
+The never-ask rule for operational steps applies to every session, with or without tools. The rest of this file applies only when the `orchestrator_approval_*` tools are available.
 
 - An operational step (push branches, create or push version tags, create releases, merge reviewed green PRs/MRs, deploy or apply,
-  rollback, rerun or retry CI jobs, retry or requeue jobs of the agents' own services, delete the hive's own merged feature
-  branches) is never asked: not with `orchestrator_approval_ask`, not with `orchestrator_decision_ask`. The hive takes its
+  rollback, rerun or retry CI jobs, retry or requeue jobs or rows of the hive's own services, delete the hive's own merged feature
+  branches, remove release-less vX.Y.Z tags left by the hive's own failed release job) is never asked (chat-bound sessions, `questions: chat`, still ask their own chat users, see below): not with `orchestrator_approval_ask`, not with `orchestrator_decision_ask`. The hive takes its
   recommended option, acts, and notes what it did and why with `orchestrator_task_comment`. Only real design choices of a spec
   (scope, design forks at the spec gate) reach the user, as decisions. Hard limits stay: no push to main directly, no plain
   `--force`, no deleting repos, no bypassing required checks. If the permission system refuses an operational step, report the
