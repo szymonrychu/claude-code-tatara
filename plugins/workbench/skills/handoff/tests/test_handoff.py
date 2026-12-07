@@ -113,4 +113,11 @@ def test_skill_documents_handoff_submit_field_sets():
         assert f"`{field}`" in text, field
     assert "not taken by handoff_submit op" in text
     assert "no_peers" in text
-    assert text.index("plain") < text.index("handover=true")
+    section = text[text.index("## Calling orchestrator_handoff_submit") :]
+    plain = section.index('{"doing"')
+    handover = section.index('{"handover": true')
+    assert plain < handover
+    assert '"epoch": 7' in section[plain:handover]
+    assert "epoch_required" in section
+    assert section.count("is required for a hive leader") == 2
+    assert "asynchronous reject reason" in section

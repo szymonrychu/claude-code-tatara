@@ -38,13 +38,18 @@ Mixing them gives 422 `not taken by handoff_submit op '<op>'`. Always send the c
 first, then the handover, as two separate calls.
 
 1. plain submit (`handover` omitted or false) takes `doing`, `done`, `in_flight`, `next`,
-   `open_requests`, `results`, `gotchas`, `abandon`, plus `handled`, `to`, `epoch`:
-   `{"doing": "...", "done": ["..."], "next": ["first thing", "second"], "gotchas": ["..."]}`
-2. `handover=true` (hive leadership transfer) takes only `reason`, `epoch`, `to`, `handled`:
+   `open_requests`, `results`, `gotchas`, `abandon`, plus `handled`, `to`, `epoch`
+   (`epoch`, the current leader epoch, is required for a hive leader, else 422 epoch_required):
+   `{"doing": "...", "done": ["..."], "next": ["first thing", "second"], "gotchas": ["..."], "epoch": 7}`
+2. `handover=true` (hive leadership transfer) takes only `reason`, `epoch`, `to`, `handled`
+   (`epoch`, the current leader epoch, is required for a hive leader):
    `{"handover": true, "reason": "context at limit", "epoch": 7, "to": "pod-1"}`
 
 - On 422 "not taken by handoff_submit op '<op>'": drop the named fields and retry once.
   Never give up silently. If the retry also fails, write the handoff file with `handoff.py
   new` (above) and say so.
-- On `no_peers` (no peer to take leadership): do not retry the handover. Submit a plain
-  handoff (state) instead.
+- `no_peers` is not an HTTP error of the submit call: it is an asynchronous reject reason
+  of the handover request (no successor peer exists, e.g. the only peer shut down idle),
+  and shows up later as a rejected-handover notice. Do not retry the handover. Make sure
+  the state is stored as a plain submit (content fields); if that is refused too, write
+  the file with `handoff.py new`.
