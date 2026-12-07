@@ -27,7 +27,7 @@
 - docs: rules: S-255 autoapprove operational steps (65e9ed3)
 - chore: submodules: S-255 pointers (plugins v0.76.1, helmfile pin #287) (e8b528f)
 - chore: submodules: pin any-rag to v0.3.0 (S-254 answer-quality round) (3ec04e7)
-- docs: dreaming: spellslinger preset id, note schedule-only customizations (T-925) (9791dc8)
+- docs: dreaming: update a preset id, note schedule-only customizations (T-925) (9791dc8)
 - chore: submodules: S-252 pointers (orchestrator v16.9.1, matrix-connector v3.0.0, helmfile pin) (fadda82)
 - chore: submodules: any-rag v0.4.0 (S-250 mind-map links) (4bac5b8)
 - chore: submodules: S-179 pointers (wrapper v0.26.0, orchestrator v16.10.0, plugins v0.77.0, schedule v0.13.0, helmfile pin) (b38ddd7)
