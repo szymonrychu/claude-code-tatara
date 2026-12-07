@@ -101,3 +101,16 @@ def test_redact(root):
 
 def test_redact_missing_file(root):
     assert run(root, "redact", str(root / "nope.md")).returncode != 0
+
+
+def test_skill_documents_handoff_submit_field_sets():
+    text = (SCRIPT.parents[1] / "SKILL.md").read_text()
+    assert "## Calling orchestrator_handoff_submit" in text
+    for field in (
+        "doing", "done", "in_flight", "next", "open_requests", "results", "gotchas",
+        "abandon", "handled", "reason", "epoch", "to", "handover",
+    ):  # fmt: skip
+        assert f"`{field}`" in text, field
+    assert "not taken by handoff_submit op" in text
+    assert "no_peers" in text
+    assert text.index("plain") < text.index("handover=true")

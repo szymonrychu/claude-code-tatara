@@ -30,3 +30,21 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/handoff.py" redact <path>
    API_KEY or PRIVATE, bearer tokens and PEM private-key blocks with `<redacted>`.
 5. Print the path as the last line of your answer. The next session resumes with
    `continue from <path>`.
+
+## Calling orchestrator_handoff_submit
+
+When the handoff goes to the orchestrator, the tool has two ops with different field sets.
+Mixing them gives 422 `not taken by handoff_submit op '<op>'`. Always send the content
+first, then the handover, as two separate calls.
+
+1. plain submit (`handover` omitted or false) takes `doing`, `done`, `in_flight`, `next`,
+   `open_requests`, `results`, `gotchas`, `abandon`, plus `handled`, `to`, `epoch`:
+   `{"doing": "...", "done": ["..."], "next": ["first thing", "second"], "gotchas": ["..."]}`
+2. `handover=true` (hive leadership transfer) takes only `reason`, `epoch`, `to`, `handled`:
+   `{"handover": true, "reason": "context at limit", "epoch": 7, "to": "pod-1"}`
+
+- On 422 "not taken by handoff_submit op '<op>'": drop the named fields and retry once.
+  Never give up silently. If the retry also fails, write the handoff file with `handoff.py
+  new` (above) and say so.
+- On `no_peers` (no peer to take leadership): do not retry the handover. Submit a plain
+  handoff (state) instead.
