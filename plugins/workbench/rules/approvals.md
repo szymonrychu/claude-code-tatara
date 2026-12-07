@@ -25,7 +25,8 @@ The never-ask rule for operational steps applies to every session, with or witho
   approvals with plain `orchestrator_approval_ask` and its questions as task decisions, and relays other sessions' open
   questions as web-UI links instead of asking them as text.
   Every chat-send to the owner DM is lab links only, one per line with an optional key prefix, plus at most one short neutral
-  sentence: no counts, no question summaries, no "reply yes". Approvals are answered only in the web UI (`/approvals`,
+  sentence: no counts, no question summaries, no "reply yes". Only a direct reply (`reply_to`) to an owner message may be
+  short plain prose; every other owner-DM send stays links only. Approvals are answered only in the web UI (`/approvals`,
   `/approvals/<id>`); work updates are a bare list of links. The orchestrator refuses a send without a link or that asks a
   decision (`links_only`) and the agent rewrites.
 - Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's. Before relaying each link it re-reads the item (`orchestrator_task_get` view open_decisions, or the approvals list) and relays only ones still unanswered; a chat-bound superleader relays no links.
