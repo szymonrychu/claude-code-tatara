@@ -101,3 +101,27 @@ def test_redact(root):
 
 def test_redact_missing_file(root):
     assert run(root, "redact", str(root / "nope.md")).returncode != 0
+
+
+def test_skill_documents_handoff_submit_field_sets():
+    text = (SCRIPT.parents[1] / "SKILL.md").read_text()
+    assert "## Calling orchestrator_handoff_submit" in text
+    for field in (
+        "doing", "done", "in_flight", "next", "open_requests", "results", "gotchas",
+        "abandon", "handled", "reason", "epoch", "to", "handover",
+    ):  # fmt: skip
+        assert f"`{field}`" in text, field
+    assert "not taken by handoff_submit op" in text
+    assert "no_peers" in text
+    section = text[text.index("## Calling orchestrator_handoff_submit") :]
+    plain = section.index('{"doing"')
+    handover = section.index('{"handover": true')
+    assert plain < handover
+    assert '"epoch": 7' in section[plain:handover]
+    assert "epoch_required" in section
+    assert section.count("is required for a hive leader") == 2
+    assert "asynchronous reject reason" in section
+    assert "invalid arguments" in section
+    retry = next(ln for ln in section.splitlines() if ln.startswith("- On the tool error"))
+    assert "422" not in retry
+    assert "does not apply to 409s" in section
