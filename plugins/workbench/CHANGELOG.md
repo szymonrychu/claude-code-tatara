@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.3.3 - 2026-12-07
+
+### Fixes
+
+- release: drop a private term from the v5.3.2 changelog (S-260) (719b432)
+
+### Other
+
+- chore: submodules: S-269 pointers (orchestrator v16.11.1, taskboard v0.27.1, web v5.18.1, common v1.3.0, plugins v0.78.0, helmfile pins) (bb22247)
+- docs: workbench: impl-hive-loop resume step reads docs/plans before re-planning (S-234) (20af012)
+- docs: workbench: tighten impl-hive-loop resume step (S-234) (829ac9d)
+
 ## v5.3.2 - 2026-12-07
 
 ### Fixes
