@@ -1,5 +1,43 @@
 # Changelog
 
+## v5.3.2 - 2026-12-07
+
+### Fixes
+
+- hooks: run generic pre-commit hooks in a pre-commit-managed env (S-216) (a50fc14)
+- rules: S-255 review findings: park-on-decisions description, chat carve-out, global never-ask scope, wider operational list (a4a7981)
+- park-on-decisions: grant failures go back to the superleader (a0c15c8)
+
+### Other
+
+- chore: submodules: orchestrator v16.3.0 and helmfile pin (T-1129) (cc65759)
+- chore: submodules: agents-helmfile pointer for S-216 (b5d3ca7)
+- chore: rules: link-less non-owner chats, notice carries open question count (S-187) (4dff7eb)
+- chore: rules: owner-DM marker questions: links (S-248) (f592584)
+- chore: rules: owner DM links preset wording, name link pages (S-248) (55837a8)
+- chore: code: bump agents-orchestrator 16.5.1, agents-helmfile pin (S-160) (efe47fc)
+- chore: submodules: any-rag to v0.2.0 + auto-tag release job (S-249, T-1167) (#115) (927c94f)
+- chore: submodules: S-187 pointers (connector, taskboard, orchestrator, plugins, helmfile) (a4f782a)
+- chore: submodules: S-248 pointers (orchestrator v16.6.0, helmfile pin) (d1405fa)
+- chore: submodules: S-248 pointers (orchestrator v16.6.1, helmfile pin) (a945629)
+- docs: rules: owner DM relays bare lab links only (S-252) (1ed3a0e)
+- docs: rules: S-252 owner DM links_only, memory entry, approvals wording (61f5d1b)
+- chore: submodules: S-251 pointers (orchestrator v16.8.0, taskboard v0.25.0, web v5.17.0, common v1.2.0, plugins v0.76.0, helmfile pin) (65f576e)
+- chore: submodules: pin orchestrator pointer to v16.8.0 (7c272fc)
+- docs: rules: S-255 autoapprove operational steps (65e9ed3)
+- chore: submodules: S-255 pointers (plugins v0.76.1, helmfile pin #287) (e8b528f)
+- chore: submodules: pin any-rag to v0.3.0 (S-254 answer-quality round) (3ec04e7)
+- docs: dreaming: spellslinger preset id, note schedule-only customizations (T-925) (9791dc8)
+- chore: submodules: S-252 pointers (orchestrator v16.9.1, matrix-connector v3.0.0, helmfile pin) (fadda82)
+- chore: submodules: any-rag v0.4.0 (S-250 mind-map links) (4bac5b8)
+- chore: submodules: S-179 pointers (wrapper v0.26.0, orchestrator v16.10.0, plugins v0.77.0, schedule v0.13.0, helmfile pin) (b38ddd7)
+- docs: rules: owner DM direct reply may be short prose (T-1220) (56f7115)
+- chore: submodules: any-rag v0.5.0 pointer (S-270 multitenancy) (1a83ca0)
+- chore: submodules: S-179 agents-helmfile connector 3.0.1 pin, agents-matrix-connector v3.0.1 pointers (6b2c4a5)
+- docs: workbench: handoff_submit field sets and 422/no_peers recovery (S-260) (232fc4e)
+- docs: workbench: handoff submit epoch requirement, no_peers async note, scoped test (S-260) (18f8c19)
+- docs: workbench: handoff_submit field-set error is client-side, not 422 (S-260) (d445e3f)
+
 ## v5.3.1 - 2026-12-06
 
 ### Fixes
