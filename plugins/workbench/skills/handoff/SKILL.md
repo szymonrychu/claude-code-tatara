@@ -34,7 +34,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/handoff.py" redact <path>
 ## Calling orchestrator_handoff_submit
 
 When the handoff goes to the orchestrator, the tool has two ops with different field sets.
-Mixing them gives 422 `not taken by handoff_submit op '<op>'`. Always send the content
+Mixing them gives a tool error `invalid arguments: ... not taken by handoff_submit op '<op>'`
+(raised client-side, not an HTTP 422; `<op>` is empty for a plain submit). Always send the content
 first, then the handover, as two separate calls.
 
 1. plain submit (`handover` omitted or false) takes `doing`, `done`, `in_flight`, `next`,
@@ -45,7 +46,9 @@ first, then the handover, as two separate calls.
    (`epoch`, the current leader epoch, is required for a hive leader):
    `{"handover": true, "reason": "context at limit", "epoch": 7, "to": "pod-1"}`
 
-- On 422 "not taken by handoff_submit op '<op>'": drop the named fields and retry once.
+- On the tool error "invalid arguments: ... not taken by handoff_submit op '<op>'": drop the
+  named fields and retry once. The retry-once rule does not apply to 409s (`not_leader`,
+  `not_hive`, `stale_epoch`); `handover=true` is for hive leaders only.
   Never give up silently. If the retry also fails, write the handoff file with `handoff.py
   new` (above) and say so.
 - `no_peers` is not an HTTP error of the submit call: it is an asynchronous reject reason

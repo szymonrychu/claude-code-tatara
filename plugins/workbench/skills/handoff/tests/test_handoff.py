@@ -121,3 +121,7 @@ def test_skill_documents_handoff_submit_field_sets():
     assert "epoch_required" in section
     assert section.count("is required for a hive leader") == 2
     assert "asynchronous reject reason" in section
+    assert "invalid arguments" in section
+    retry = next(ln for ln in section.splitlines() if ln.startswith("- On the tool error"))
+    assert "422" not in retry
+    assert "does not apply to 409s" in section
