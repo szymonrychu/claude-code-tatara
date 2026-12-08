@@ -44,7 +44,7 @@ run = [
   "mise run --cd code/agents-boox-sketch test",
   "mise run --cd code/agents-vault test",
   "mise run --cd code/agents-mindmap test",
-  "mise run --cd code/code/any-rag test",
+  "mise run --cd code/any-rag test",
   "mise run --cd code/any-sdd test",
 ]
 
@@ -68,7 +68,7 @@ run = [
   "mise run --cd code/agents-boox-sketch lint",
   "mise run --cd code/agents-vault lint",
   "mise run --cd code/agents-mindmap lint",
-  "mise run --cd code/code/any-rag lint",
+  "mise run --cd code/any-rag lint",
   "mise run --cd code/any-sdd lint",
 ]
 
@@ -92,7 +92,7 @@ run = [
   "mise run --cd code/agents-boox-sketch fmt",
   "mise run --cd code/agents-vault fmt",
   "mise run --cd code/agents-mindmap fmt",
-  "mise run --cd code/code/any-rag fmt",
+  "mise run --cd code/any-rag fmt",
   "mise run --cd code/any-sdd fmt",
 ]
 # workbench:code-tasks:end
