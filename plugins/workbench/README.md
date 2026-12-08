@@ -138,7 +138,7 @@ template-update                 update an initialised workbench from the templat
 component-add, component-remove add a component as a submodule with its origin / remove one only when nothing is lost
 handoff                         write a handoff file so multi-day work resumes in a fresh session
 git-submodules-add, git-submodules-refresh   submodule lifecycle
-git-worktrees-create, git-worktrees-commit, git-worktrees-push   the multi-submodule path for superpowers:using-git-worktrees
+git-worktrees-create, git-worktrees-commit, git-worktrees-push, git-worktrees-prune   the multi-submodule path for superpowers:using-git-worktrees
 pullrequests-update, pullrequests-watch, pullrequests-list   the PR path of superpowers:finishing-a-development-branch; GitHub (gh) or GitLab (glab) per repo from origin
 pullrequests-review-loop        judges an automated PR reviewer's findings through superpowers:receiving-code-review
 start-research                  several research lenses at once, briefs ending in Plan inputs
