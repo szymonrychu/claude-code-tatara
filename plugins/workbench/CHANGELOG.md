@@ -1,5 +1,29 @@
 # Changelog
 
+## v5.4.0 - 2026-12-08
+
+### Features
+
+- workbench: deviations section and suppression contract check (S-256) (6652cf1)
+- workbench: git-worktrees-prune skill (S-279) (06dcc8b)
+
+### Fixes
+
+- git-worktrees-prune: guard symlinked repo entries, document caveats, strengthen dry-run tests (26dd88b)
+
+### Other
+
+- docs: workbench: classifier refusal path in approvals, flow and deploy-pin-apply (S-230, T-1270) (3308c33)
+- docs: workbench: dedupe classifier refusal path, clarify wording (S-230) (3a03688)
+- chore: submodules: S-264 agents-taskboard v0.28.2, agents-helmfile pin (24d62c3)
+- chore: code: bump agents-orchestrator to 2537cd9 (v16.12.0) and agents-helmfile to fc19687 (S-169) (aa06786)
+- docs: workbench: tidy S-256 review wording (cfbc99e)
+- chore: code: bump agents-orchestrator to v16.16.0 and agents-helmfile to b4da635 (S-230) (56e49b4)
+- chore: any-rag: bump pointer to v0.6.0 (S-272) (#141) (a15414e)
+- docs: workbench: prune worktrees after finishing and on resume (S-279) (2b66a9b)
+- docs: impl-hive-loop: explicit prune order on resume (S-279) (6d5be31)
+- chore: drop stray uv.lock (S-279) (4791acf)
+
 ## v5.3.3 - 2026-12-07
 
 ### Fixes
