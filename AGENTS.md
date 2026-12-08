@@ -133,7 +133,7 @@ Origins are on GitHub: changes land through pull requests (PRs), via `gh`.
 - Before working in a component, read its `AGENTS.md`, `MEMORY.md` and `ROADMAP.md`.
 - Update `MEMORY.md` on every non-obvious decision, with the date and the why.
 - `ROADMAP.md` is human-owned requirements; ask the user rather than inventing entries.
-- Near context limits, use the `handoff` skill instead of pushing on.
+- Context is freed by auto-compaction. Hand off (`handoff` skill, `orchestrator_handoff_submit`) only as the leader of a hive with more than one live agent under context pressure, or when your pod is rotated.
 
 <!-- workbench:rules:begin -->
 _Generated from plugins/workbench/rules/; edit there, then run `mise run harness-setup`._

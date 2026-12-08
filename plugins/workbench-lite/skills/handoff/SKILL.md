@@ -4,7 +4,7 @@ description: >
   Write a handoff file so multi-day work resumes in a fresh session: state, what
   is done, next steps in order, gotchas and suggested skills, as references, with
   secrets redacted. Use when the user says "handoff", "hand this off", "I'm
-  stopping for today" or the context is about to run out.
+  stopping for today", when the pod is about to be rotated, or as the leader of a hive with more than one live agent under context pressure.
 ---
 
 # handoff
