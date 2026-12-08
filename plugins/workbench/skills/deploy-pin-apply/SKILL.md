@@ -13,6 +13,7 @@ Run by the orchestrating agent. Subagents do the edits and reviews; the leader m
 2. Know each repo's release mechanism. A repo whose main build cuts the semver tag: merge and wait. A repo with no release job (check `.github/workflows` and the component MEMORY.md) needs a tag push: push the tag on the merged green main commit, note it with `orchestrator_task_comment`, and file a task for the missing release job. No approval.
 3. Run the helmfile smoke on current main once before you pin anything. A stale smoke script costs pin PRs later.
 4. Check the free space on /workdir (`df -h /workdir`) and remove merged worktrees and stale venvs first.
+5. If the permission classifier refuses an apply, push, tag or soak command, follow the classifier refusal path in `plugins/workbench/rules/approvals.md`.
 
 ## Steps
 
