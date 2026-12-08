@@ -23,6 +23,7 @@ workdir/
     agents-vault/  (python)
     agents-mindmap/  (python)
     any-rag/  (go)
+    any-sdd/  (go)
 ```
 
 - `code/claude-code-wrapper` (python): HTTP microservice that runs long-lived interactive Claude Code sessions under PTYs and exposes turns, an SSE event stream and lifecycle hooks
@@ -43,6 +44,7 @@ workdir/
 - `code/agents-vault` (python): Python microservice with its own Postgres that owns secret values: write-only versioned entries stored as immutable Kubernetes Secrets, entry labels, per-session pins and garbage collection; users manage entries on the web listener, the orchestrator resolves and pins references on the service listener
 - `code/agents-mindmap` (python): Python microservice with its own Postgres (pgvector) that stores research mind maps per project: nodes, versioned growth, edges, links to tasks and specs, directions, full-text and semantic search, an outbox notifier and an embedder; three listeners (web, delegate, service) behind the orchestrator relay
 - `code/any-rag` (go): Standalone system-agnostic RAG tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC and push/pull sync
+- `code/any-sdd` (go): Standalone spec-driven development tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC, multitenancy and push of specs into any-rag
 
 ## Plugins
 

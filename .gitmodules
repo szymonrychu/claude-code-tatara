@@ -69,3 +69,7 @@
 	path = code/any-rag
 	url = https://github.com/szymonrychu/any-rag.git
 	branch = main
+[submodule "any-sdd"]
+	path = code/any-sdd
+	url = https://github.com/szymonrychu/any-sdd.git
+	branch = main

@@ -45,6 +45,7 @@ run = [
   "mise run --cd code/agents-vault test",
   "mise run --cd code/agents-mindmap test",
   "mise run --cd code/any-rag test",
+  "mise run --cd code/any-sdd test",
 ]
 
 [tasks."code:lint"]
@@ -68,6 +69,7 @@ run = [
   "mise run --cd code/agents-vault lint",
   "mise run --cd code/agents-mindmap lint",
   "mise run --cd code/any-rag lint",
+  "mise run --cd code/any-sdd lint",
 ]
 
 [tasks."code:fmt"]
@@ -91,5 +93,6 @@ run = [
   "mise run --cd code/agents-vault fmt",
   "mise run --cd code/agents-mindmap fmt",
   "mise run --cd code/any-rag fmt",
+  "mise run --cd code/any-sdd fmt",
 ]
 # workbench:code-tasks:end
