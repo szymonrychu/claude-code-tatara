@@ -89,9 +89,10 @@ This skill does **not** merge. Merging stays the caller's job, on the PR path of
    a fixer subagent sized to the fix (sonnet/low for a one-line correction,
    sonnet/medium for a multi-file fix) into that repo's existing worktree.
    The fixer writes a failing test first where the finding is testable,
-   then fixes, commits, and pushes. When judging the fixer's output, a suppression it added (`noqa`, `type: ignore`, `eslint-disable`, skip/xfail, broad `except`, weakened assertion) without a stated owner-approved reason is a finding to send back, not a fix. A new head commit makes every prior review stale by construction
+   then fixes, commits, and pushes. A new head commit makes every prior review stale by construction
    (`onHead` flips to false on the next poll) - the reviewer
    re-reviews the new head on its own schedule.
+   When judging the fixer's output, a suppression it added (`noqa`, `type: ignore`, `eslint-disable`, skip/xfail, broad `except`, weakened assertion) without a stated owner-approved reason is a finding to send back, not a fix.
 
 4. **Re-poll and repeat, bounded.** Re-run step 1 after giving the
    reviewer time to react to the new head (poll every few minutes, do not

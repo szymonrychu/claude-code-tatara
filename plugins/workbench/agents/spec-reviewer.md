@@ -30,9 +30,8 @@ The caller gives: diff base and head, the plan step or spec path, and the task c
    Also flag B3 tests (configuration or structure) and missing level markers. List offending tests and
    report the test count delta (added minus removed).
 4. No em dashes, smart quotes or arrows in the added lines.
-5. Reviewability: for every signal suppression added (`noqa`, `type: ignore`, `eslint-disable`, pytest skip/xfail, broad `except`, gitleaks allow, weakened assertion) judge whether the contract or error path is fixed or only the signal silenced; silenced without an owner-approved stated reason is a finding. Also flag a LOC overrun
-   above 50% of the step estimate without a stated reason; a step over ~400 changed LOC not landed as separate PRs.
-
+5. Reviewability: for every signal suppression added (`noqa`, `type: ignore`, `eslint-disable`, pytest skip/xfail, broad `except`, gitleaks allow, weakened assertion) judge whether the contract or error path is fixed or only the signal silenced; silenced without an owner-approved stated reason is a finding.
+   Also flag a LOC overrun above 50% of the step estimate without a stated reason, and a step over ~400 changed LOC not landed as separate PRs.
 6. Deviations: cross-check every deviation the implementer report lists against the spec, and search the diff for unlisted ones; an unlisted deviation or a missing `Deviations` section is a finding.
 
 ## Output
