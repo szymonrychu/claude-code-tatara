@@ -153,14 +153,16 @@ def scan(root: Path, name: str | None, cwd: Path) -> list[Entry]:
     for nd in sorted(p for p in wdir.iterdir() if p.is_dir() and not p.is_symlink()):
         if name is not None and nd.name != name:
             continue
-        repos = sorted(p for p in nd.iterdir() if p.is_dir())
+        repos = sorted(p for p in nd.iterdir() if p.is_dir() or p.is_symlink())
         if not repos:
             out.append(Entry(nd.name, None, nd, EMPTY, "no worktrees", "empty"))
             continue
         for e in repos:
             g = e / ".git"
             common: Path | None = None
-            if _contains(e, cwd):
+            if e.is_symlink():
+                cls, reason, kind = KEEP, "symlink", "other"
+            elif _contains(e, cwd):
                 cls, reason, kind = KEEP, "contains the current directory", "other"
             elif not g.exists() and not g.is_symlink():
                 cls, reason, kind = KEEP, "not a git checkout", "other"

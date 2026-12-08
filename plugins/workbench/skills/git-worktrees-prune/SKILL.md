@@ -20,6 +20,17 @@ reported.
   the current directory). The reason is printed. A name dir with no repos is `EMPTY` and is
   removed by `--apply`.
 
+Caveats:
+
+- A fresh clean worktree with no commits beyond the default branch is SPENT, so `--apply`
+  removes a just-started tree (the branch ref survives).
+- BROKEN dirs are deleted whole, with no dirty or untracked check. Read the BROKEN list
+  before `--apply`.
+- Ignored files in SPENT trees are deleted with the tree.
+- The dry run is not fully read-only: it runs `git fetch origin` and `git merge-tree`
+  writes objects.
+- Symlinked repo entries under `<name>/` are KEEP and never touched.
+
 The default branch is the `branch` of the submodule in `.gitmodules`, else
 `origin/HEAD`, else `main`. Each repo is fetched once per run (no prune).
 

@@ -101,7 +101,8 @@ def test_broken_dry_run(env, capsys):
     rc, out = env.run(capsys)
     assert rc == 0
     assert "BROKEN b/repo1 gitdir missing: " in out
-    assert p.exists()
+    assert p.exists() and p.parent.exists()
+    assert (p / ".git").exists()
 
 
 def test_broken_apply(env, capsys):
@@ -115,9 +116,11 @@ def test_broken_apply(env, capsys):
 
 def test_fresh_branch_is_spent(env, capsys):
     p = env.wt("f", "fb")
+    before = git(env.sub, "worktree", "list", "--porcelain")
     rc, out = env.run(capsys)
     assert "SPENT f/repo1 merged into origin/main" in out
-    assert p.exists()
+    assert p.exists() and p.parent.exists()
+    assert git(env.sub, "worktree", "list", "--porcelain") == before
     env.run(capsys, apply=True)
     assert not p.exists()
     assert str(p) not in git(env.sub, "worktree", "list")
@@ -127,9 +130,11 @@ def test_merged_clean_dry_run(env, capsys):
     p = env.wt("m", "mb")
     env.push_merge(p, "merge")
     git(env.sub, "fetch", "-q", "origin")
+    before = git(env.sub, "worktree", "list", "--porcelain")
     rc, out = env.run(capsys)
     assert "SPENT m/repo1 merged into origin/main" in out
-    assert p.exists()
+    assert p.exists() and p.parent.exists()
+    assert git(env.sub, "worktree", "list", "--porcelain") == before
 
 
 def test_merged_clean_apply(env, capsys):
@@ -299,3 +304,15 @@ def test_apply_failure_exits_1(env, capsys):
     assert rc == 1
     assert "FAILED l/repo1 " in out
     assert p.exists()
+
+
+def test_symlinked_repo_entry_is_keep(env, capsys):
+    p = env.wt("real", "rb")
+    link = env.root / ".worktrees" / "lk" / "repo1"
+    link.parent.mkdir()
+    link.symlink_to(p, target_is_directory=True)
+    rc, out = env.run(capsys, name="lk", apply=True)
+    assert rc == 0
+    assert "KEEP lk/repo1 symlink" in out
+    assert link.is_symlink() and p.exists()
+    assert (p / "base.txt").exists()
