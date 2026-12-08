@@ -202,7 +202,7 @@ less); act on the first item that changes state instead of waiting for the whole
 
 ### Handoff, resume and compaction
 
-Near the context limit, hand off instead of pushing on.
+Context is freed by auto-compaction; hand off only as the leader of a hive with more than one live agent, or on pod rotation.
 
 > Stop after the migration task lands and write a handoff.
 > Continue from docs/handoffs/<file>.md.

@@ -154,7 +154,7 @@ Do these yourself, in P only:
 
 - CONFLICTs: one decision_ask per conflict on the task `dreaming: PROJECT_SLUG` (label
   dreaming). Find it with task_list first; if missing, create it after a duplicate check with
-  kind=idea (a bookkeeping task needs no spec); reuse it every night. Before each decision_ask, task_get the task and the CONFLICTs of the earlier
+  kind=idea, linked to a bookkeeping spec (the server refuses any task without a spec); reuse it every night. Before each decision_ask, task_get the task and the CONFLICTs of the earlier
   specs: if the same conflict (same target and the same two sides) already has an open decision,
   ask nothing new, carry it as pending with that decision id in plan.md. Only a conflict with
   new evidence gets a new decision, citing the old one. Options come from the two sides;
