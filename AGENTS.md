@@ -48,10 +48,11 @@ A Python reimplementation of tatara-new: a decentralised set of small microservi
 | agents-mindmap | python | Python microservice with its own Postgres (pgvector) that stores research mind maps per project: nodes, versioned growth, edges, links to tasks and specs, directions, full-text and semantic search, an outbox notifier and an embedder; three listeners (web, delegate, service) behind the orchestrator relay | `mise run --cd code/agents-mindmap test` |
 | any-rag | go | Standalone system-agnostic RAG tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC and push/pull sync | `mise run --cd code/any-rag test` |
 | any-sdd | go | Standalone spec-driven development tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC, multitenancy and push of specs into any-rag | `mise run --cd code/any-sdd test` |
+| kagent-claude-code | go | kagent 1.x BYO A2A agent (Go) that runs Claude Code headless on the owner's subscription OAuth token, credential injected by a kagent EgressPolicy; image on Harbor | `mise run --cd code/kagent-claude-code test` |
 
 ## Component hard rules
 
-- Python only, except web frontends (TypeScript), the Android app agents-boox-sketch (Kotlin) and the standalone tools any-rag and any-sdd (Go).
+- Python only, except web frontends (TypeScript), the Android app agents-boox-sketch (Kotlin) and the standalone tools any-rag, any-sdd and kagent-claude-code (Go).
 - Services talk only through the queue or HTTP APIs; the only shared state is one service's own database, where each table has exactly one writer and queue tables change rows only through status-guarded updates.
 - Deploy only semver-tagged images (X.Y.Z); never a sha tag; a component's main build releases the semver tag before helmfile pins it.
 
