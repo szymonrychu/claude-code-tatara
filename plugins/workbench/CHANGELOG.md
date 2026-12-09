@@ -1,5 +1,23 @@
 # Changelog
 
+## v5.4.1 - 2026-12-09
+
+### Fixes
+
+- workbench: spec-reviewer can run code-review (S-307) (8f6719e)
+
+### Other
+
+- chore: code: bump agents-orchestrator to v16.16.1, any-mcp-tatara-plugins to v0.80.0 and agents-helmfile to f7cc57d (S-271) (2f3e9e3)
+- chore: code: bump agents-orchestrator to v16.16.2 and agents-helmfile to 2f73c4b (S-230) (1a92c47)
+- docs: single-agent sessions compact; handoff only for multi-agent leaders and rotation (19d9f91)
+- docs: rules: every task needs a spec, ideas included (S-292 D1377) (507d970)
+- chore: code: bump submodule pointers for S-292 (T-1334) (430a31c)
+- chore: code: bump taskboard to v1.0.1, app-connector to v2.5.1 and agents-helmfile to f25ec0a (S-292 review fixes, T-1341, T-1342) (685eb88)
+- chore: code: add any-sdd submodule (S-296 step 2) (#148) (95c72b4)
+- chore: code: bump agents-orchestrator to v16.17.1 and agents-helmfile to cd13411 (S-298, T-1361) (a1a8ee2)
+- chore: code: bump any-sdd to v0.1.1 and any-rag to v0.7.0 (S-296, T-1392) (42010c8)
+
 ## v5.4.0 - 2026-12-08
 
 ### Features
