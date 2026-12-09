@@ -73,3 +73,7 @@
 	path = code/any-sdd
 	url = https://github.com/szymonrychu/any-sdd.git
 	branch = main
+[submodule "code/kagent-claude-code"]
+	path = code/kagent-claude-code
+	url = https://github.com/szymonrychu/kagent-claude-code.git
+	branch = main
