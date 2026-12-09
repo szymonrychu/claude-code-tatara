@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.5.0 - 2026-12-09
+
+### Features
+
+- add kagent-claude-code component (c3f6cec)
+
+### Fixes
+
+- workbench: guard-bash honours a Go approval for an exact cluster-scoped kubectl delete (S-295, T-1351) (772cc96)
+- workbench: guard-bash approval fetch follows no redirects and no proxy (S-295) (0210032)
+
+### Other
+
+- chore: workbench: list kagent-claude-code in mise aggregates and architecture doc (10871f5)
+- docs: architecture: use AGENTS.md role text for kagent-claude-code (366119f)
+
 ## v5.4.1 - 2026-12-09
 
 ### Fixes
