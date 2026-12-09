@@ -59,3 +59,17 @@ def test_spec_reviewer_agent_writes_only_retro():
     assert "Write" in tools
     assert "exactly one file, the retro path" in text
     assert "Verdict: PASS|FAIL" in text
+
+
+def test_spec_reviewer_can_run_code_review():
+    text = (RULE.parents[1] / "agents/spec-reviewer.md").read_text()
+    tools = next(ln for ln in text.split("---")[1].splitlines() if ln.startswith("tools:"))
+    assert "Skill" in tools
+    assert "mattpocock-skills:code-review" in text
+
+
+def test_review_briefs_name_worktree_base_and_require_own_reading():
+    for skill in ("impl-hive-loop", "deploy-pin-apply"):
+        text = (RULE.parents[1] / f"skills/{skill}/SKILL.md").read_text()
+        assert "names the absolute worktree path under review and its base branch" in text
+        assert "read the diff and the CI status itself, never only the orchestrator summary" in text
