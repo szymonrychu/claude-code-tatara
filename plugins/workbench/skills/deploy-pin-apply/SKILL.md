@@ -26,7 +26,7 @@ Run by the orchestrating agent. Subagents do the edits and reviews; the leader m
 7. Soak for at least 15 minutes (30 for orchestrator releases). The public host returns 403 to agent pods: soak with in-cluster checks (`kubectl` port-forward or service curl) and the ingress rules instead: `kubectl logs` and a Loki query for the error the change fixes (count before against after), plus ERROR or Traceback in api, dispatcher and reconciler. Soaks that need throwaway sessions or presets need a superleader: ask, do not work around it. Delete any probe session you created.
 8. Record the soak evidence on the task: tags, PRs, counts, timestamps. Then remove the apply worktree: `git -C code/agents-helmfile worktree remove <wt>`.
 9. Open the superrepo pointer PR for every moved submodule, merge it, and say that you own it.
-10. Final review: `workbench:spec-reviewer` and `/code-review high` over the whole change, findings judged in a ruling ledger. Push `retro.md`, close every linked step task, then archive the spec.
+10. Final review: `workbench:spec-reviewer` and `/code-review high` over the whole change, findings judged in a ruling ledger. Every reviewer brief names the absolute worktree path under review and its base branch, and requires the reviewer to read the diff and the CI status itself, never only the orchestrator summary. Push `retro.md`, close every linked step task, then archive the spec.
 
 ## Gotchas
 

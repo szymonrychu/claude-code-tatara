@@ -3,7 +3,7 @@ name: spec-reviewer
 description: >
   Reviews a task or branch diff against its plan step or spec for under-delivery,
   over-delivery and test value. Read-only except the retro file. Returns a verdict PASS or FAIL with findings.
-tools: [Read, Grep, Glob, Bash, Write, ToolSearch]
+tools: [Read, Grep, Glob, Bash, Write, ToolSearch, Skill]
 model: sonnet
 effort: medium
 maxTurns: 50
@@ -17,10 +17,13 @@ never edit anything else, commit or push.
 
 ## Inputs
 
-The caller gives: diff base and head, the plan step or spec path, and the task class
+The caller gives: the absolute worktree path under review, diff base and head, the plan step or spec path, and the task class
 (`spike`, `bounded`, `architectural`). Ask for any that is missing before judging.
 
 ## Checks, in order
+
+Run mattpocock-skills:code-review in the worktree under review against its base; if the
+skill is missing, say so in the verdict.
 
 1. Every requirement of the step or spec is met; cite file:line for each.
 2. Nothing outside the scope was added (files, features, refactors, hardening); flag code above the MVP with no answered question.
