@@ -6,8 +6,12 @@ uncommitted work while the guard stayed silent.
 """
 
 import json
+import os
 import subprocess
 import sys
+import threading
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -252,3 +256,117 @@ def test_commit_without_em_dash_allowed():
     assert decide('git commit -m "fix - thing"') is None
     assert decide(f'echo "{DASH}"') is None
     assert decide(f'git log --grep "{DASH}"') is None
+
+
+CMD = "kubectl delete ns argo-workflows"
+FAKE_TOKEN = "CANARY-token-123"
+
+
+def _item(subject=CMD, choice=0, via="web", age=timedelta(hours=1), status="answered"):
+    when = datetime.now(timezone.utc) - age
+    return {
+        "id": "apr-1",
+        "subject": subject,
+        "status": status,
+        "answer": {"choice": choice, "label": "Go" if choice == 0 else "No-go"},
+        "answered_at": when.isoformat(),
+        "answered_via": via,
+    }
+
+
+@pytest.fixture
+def approvals_server():
+    seen = {}
+    body = {"items": []}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen["path"] = self.path
+            seen["auth"] = self.headers.get("Authorization")
+            seen["session"] = self.headers.get("X-Orch-Session")
+            if body.get("redirect") and not self.path.startswith("/moved"):
+                self.send_response(302)
+                self.send_header("Location", "/moved")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            payload = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}", body, seen
+    server.shutdown()
+
+
+def _run(command, env):
+    base = {k: v for k, v in os.environ.items() if not k.startswith("ORCH_")}
+    return subprocess.run(
+        [sys.executable, str(HOOK)],
+        input=json.dumps({"tool_input": {"command": command}}),
+        capture_output=True,
+        text=True,
+        env={**base, **env},
+    )
+
+
+@pytest.mark.parametrize(
+    ("command", "item", "allowed"),
+    [
+        (CMD, _item(), True),
+        (CMD, _item(choice=1), False),
+        (f"{CMD} && echo hi", _item(), False),
+        ("kubectl delete ns other", _item(), False),
+        (CMD, _item(via="chat"), False),
+        (CMD, _item(age=timedelta(hours=25)), False),
+    ],
+)
+def test_cluster_delete_honours_exact_go_approval(approvals_server, command, item, allowed):
+    url, body, seen = approvals_server
+    body["items"] = [item]
+    proc = _run(
+        command,
+        {"ORCH_AGENT_URL": url, "ORCH_AGENT_TOKEN": FAKE_TOKEN, "ORCH_SESSION_ID": "s1"},
+    )
+    assert proc.returncode == 0
+    assert ("allowed by approval apr-1" in proc.stderr) is allowed
+    assert ("permissionDecision" in proc.stdout) is (not allowed)
+    assert seen["auth"] == f"Bearer {FAKE_TOKEN}"
+    assert seen["session"] == "s1"
+    assert FAKE_TOKEN not in proc.stdout + proc.stderr
+
+
+def test_cluster_delete_approval_fetch_follows_no_redirect(approvals_server):
+    url, body, seen = approvals_server
+    body.update(items=[_item()], redirect=True)
+    proc = _run(
+        CMD,
+        {"ORCH_AGENT_URL": url, "ORCH_AGENT_TOKEN": FAKE_TOKEN, "ORCH_SESSION_ID": "s1"},
+    )
+    assert proc.returncode == 0
+    assert "permissionDecision" in proc.stdout
+    assert seen["path"] != "/moved"
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {},
+        {
+            "ORCH_AGENT_URL": "http://127.0.0.1:9",
+            "ORCH_AGENT_TOKEN": FAKE_TOKEN,
+            "ORCH_SESSION_ID": "s1",
+        },
+        {"ORCH_AGENT_URL": "http://127.0.0.1:9", "ORCH_AGENT_TOKEN": FAKE_TOKEN},
+    ],
+)
+def test_cluster_delete_denied_without_reachable_approvals(env):
+    proc = _run(CMD, env)
+    assert "permissionDecision" in proc.stdout
+    assert FAKE_TOKEN not in proc.stdout + proc.stderr

@@ -46,7 +46,10 @@ def main() -> int:
         decision = decide("guard-bash", from_claude_payload(data, "pre-tool", default_kind="shell"))
     except Exception as exc:
         return _deny(f"guard-bash: {type(exc).__name__} while evaluating, denying")
-    if decision.action != "allow":
+    if decision.action == "allow":
+        if decision.reason:
+            print(decision.reason, file=sys.stderr)
+    else:
         print(
             json.dumps(
                 {
