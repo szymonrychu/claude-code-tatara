@@ -15,11 +15,14 @@ Stdlib only, and runnable by the system python 3 (3.9+) that hook processes get.
 from __future__ import annotations
 
 import fnmatch
+import json
 import os
 import re
 import shlex
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -117,6 +120,53 @@ def from_claude_payload(payload: Any, event: str, default_kind: str = "other") -
 SEPARATORS = re.compile(r"(?:\|\||&&|;|\||\n)")
 
 # (pattern, reason). Patterns are matched against each stripped segment.
+KUBECTL_BULK_REASON = (
+    "Bulk / cluster-scoped kubectl delete is blocked. Delete a single "
+    "named namespaced resource, or run this one yourself."
+)
+APPROVAL_MAX_AGE = timedelta(hours=24)
+
+
+def _fetch_answered_approvals() -> list:
+    """Answered approvals of this session from the orchestrator; [] when unconfigured."""
+    url, token, sid = (
+        os.environ.get(k) for k in ("ORCH_AGENT_URL", "ORCH_AGENT_TOKEN", "ORCH_SESSION_ID")
+    )
+    if not (url and token and sid):
+        return []
+    req = urllib.request.Request(
+        f"{url.rstrip('/')}/agent/v1/approvals?status=answered&limit=200",
+        headers={"Authorization": f"Bearer {token}", "X-Orch-Session": sid},
+    )
+    with urllib.request.urlopen(req, timeout=3) as resp:
+        return json.load(resp)["items"]
+
+
+def _approved_by(cmd: str) -> str:
+    """Id of a recent user-given Go approval whose subject is exactly `cmd`, else ''.
+
+    Never raises: any failure means no approval. Chat answers are recorded by the
+    agent itself, so they prove nothing.
+    """
+    try:
+        now = datetime.now(timezone.utc)
+        for item in _fetch_answered_approvals():
+            when = datetime.fromisoformat(str(item["answered_at"]).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            if (
+                item["subject"] == cmd
+                and item["status"] == "answered"
+                and item["answer"]["choice"] == 0
+                and item.get("answered_via") != "chat"
+                and timedelta(0) <= now - when <= APPROVAL_MAX_AGE
+            ):
+                return str(item["id"])
+    except Exception:
+        pass
+    return ""
+
+
 RULES = [
     # --- terraform ------------------------------------------------------
     (
@@ -154,8 +204,7 @@ RULES = [
     (
         r"^kubectl\s+delete\b.*(--all\b|\bns\b|\bnamespace\b|\bpv\b|"
         r"\bpersistentvolume|\bcrd\b|\bcustomresourcedefinition)",
-        "Bulk / cluster-scoped kubectl delete is blocked. Delete a single "
-        "named namespaced resource, or run this one yourself.",
+        KUBECTL_BULK_REASON,
     ),
     # --- git ------------------------------------------------------------
     (
@@ -559,6 +608,10 @@ def guard_bash(event: NormalizedEvent) -> Decision:
     for seg, norm in guard_segments(cmd):
         for pattern, reason in COMPILED:
             if pattern.search(norm):
+                if reason is KUBECTL_BULK_REASON and (aid := _approved_by(cmd.strip())):
+                    return Decision(
+                        "allow", f"guard-bash: allowed by approval {aid}: `{cmd.strip()}`"
+                    )
                 return Decision("deny", f"guard-bash: `{seg}` - {reason}")
     commit = next((seg for seg, norm in guard_segments(cmd) if _COMMIT_RE.match(norm)), None)
     if commit is not None and _commit_has_em_dash(cmd, commit, event.cwd):

@@ -12,6 +12,8 @@ rule mechanical. They ship with the plugin (`.claude-plugin/plugin.json`).
 | `agent-usage-recorder.py` | SubagentStart and SubagentStop | records each subagent's time, model and tokens to `.logs/agents/<agentId>.json` in the main checkout (the usage record below); never blocks |
 | `review-evidence.py` | SubagentStop and PreToolUse `SubagentHandback` | blocks a subagent that invoked `mattpocock-skills:code-review` unless its final report has a `## Standards` or `## Spec` heading and a `Commit range: <base>..<head>` line; fails open |
 
+Exception: the cluster-scoped `kubectl delete` rule allows a command that equals, as a whole, the subject of an approval answered Go (choice 0, not via chat, within 24 hours) listed by the orchestrator at `ORCH_AGENT_URL/agent/v1/approvals` (needs `ORCH_AGENT_URL`, `ORCH_AGENT_TOKEN`, `ORCH_SESSION_ID`). No globs, prefixes or compound commands count; any error or missing env means deny. The allow is logged to stderr and is not an explicit permission decision.
+
 ## The em dash check
 
 protect-files also denies an edit or write whose new content contains an em dash (U+2014): Write
