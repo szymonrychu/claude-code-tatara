@@ -127,6 +127,14 @@ KUBECTL_BULK_REASON = (
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_APPROVALS_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+
+
 def _fetch_answered_approvals() -> list:
     """Answered approvals of this session from the orchestrator; [] when unconfigured."""
     url, token, sid = (
@@ -138,7 +146,7 @@ def _fetch_answered_approvals() -> list:
         f"{url.rstrip('/')}/agent/v1/approvals?status=answered&limit=200",
         headers={"Authorization": f"Bearer {token}", "X-Orch-Session": sid},
     )
-    with urllib.request.urlopen(req, timeout=3) as resp:
+    with _APPROVALS_OPENER.open(req, timeout=3) as resp:
         return json.load(resp)["items"]
 
 

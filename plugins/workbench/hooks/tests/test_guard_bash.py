@@ -284,6 +284,12 @@ def approvals_server():
             seen["path"] = self.path
             seen["auth"] = self.headers.get("Authorization")
             seen["session"] = self.headers.get("X-Orch-Session")
+            if body.get("redirect") and not self.path.startswith("/moved"):
+                self.send_response(302)
+                self.send_header("Location", "/moved")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             payload = json.dumps(body).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(payload)))
@@ -334,6 +340,18 @@ def test_cluster_delete_honours_exact_go_approval(approvals_server, command, ite
     assert seen["auth"] == f"Bearer {FAKE_TOKEN}"
     assert seen["session"] == "s1"
     assert FAKE_TOKEN not in proc.stdout + proc.stderr
+
+
+def test_cluster_delete_approval_fetch_follows_no_redirect(approvals_server):
+    url, body, seen = approvals_server
+    body.update(items=[_item()], redirect=True)
+    proc = _run(
+        CMD,
+        {"ORCH_AGENT_URL": url, "ORCH_AGENT_TOKEN": FAKE_TOKEN, "ORCH_SESSION_ID": "s1"},
+    )
+    assert proc.returncode == 0
+    assert "permissionDecision" in proc.stdout
+    assert seen["path"] != "/moved"
 
 
 @pytest.mark.parametrize(
