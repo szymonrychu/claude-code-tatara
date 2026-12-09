@@ -46,7 +46,7 @@ workdir/
 - `code/agents-mindmap` (python): Python microservice with its own Postgres (pgvector) that stores research mind maps per project: nodes, versioned growth, edges, links to tasks and specs, directions, full-text and semantic search, an outbox notifier and an embedder; three listeners (web, delegate, service) behind the orchestrator relay
 - `code/any-rag` (go): Standalone system-agnostic RAG tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC and push/pull sync
 - `code/any-sdd` (go): Standalone spec-driven development tool: one Go binary serving CLI, MCP (stdio, HTTP), HTTP API and web UI over SQLite or Postgres, with OIDC, multitenancy and push of specs into any-rag
-- `code/kagent-claude-code` (go): `mise run --cd code/kagent-claude-code test`
+- `code/kagent-claude-code` (go): kagent 1.x BYO A2A agent (Go) that runs Claude Code headless on the owner's subscription OAuth token, credential injected by a kagent EgressPolicy; image on Harbor
 
 ## Plugins
 
