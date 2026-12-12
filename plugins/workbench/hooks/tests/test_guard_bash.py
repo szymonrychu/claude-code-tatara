@@ -370,3 +370,128 @@ def test_cluster_delete_denied_without_reachable_approvals(env):
     proc = _run(CMD, env)
     assert "permissionDecision" in proc.stdout
     assert FAKE_TOKEN not in proc.stdout + proc.stderr
+
+
+def test_cluster_delete_denial_names_approval_and_restart():
+    reason = decide(CMD)
+    assert "orchestrator_approval_ask" in reason
+    assert "restart" in reason
+
+
+# --- executed text only: heredoc bodies and quoted data are not commands -----
+
+MENTION_ALLOWED = [
+    "cat > r.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat > r.md <<EOF\nhelm uninstall argo\nterraform destroy\nEOF",
+    "cat > r.md <<-'EOF'\n\tkubectl delete ns argo; helm uninstall x\n\tEOF",
+    "cat > r.md <<'EOF'\nRun `kubectl delete ns argo` after approval.\nEOF\nls r.md",
+    "tee notes.md <<'EOF'\nterraform destroy\nEOF",
+    "git commit -F - <<'EOF'\nfix: guard kubectl delete ns argo\nEOF",
+    'echo "note; kubectl delete ns argo"',
+    "echo 'run `kubectl delete ns argo` later'",
+    "printf '%s\\n' \"a\nhelm uninstall x\"",
+    "echo 'done && terraform destroy' | tee -a notes.md",
+    "cat 'x | kubectl delete ns argo'",
+    "cat > report.md <<'EOF'\nThen kubectl delete ns argo.\nEOF",
+    "tee notes.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "gh pr create --body \"$(cat <<'EOF'\n## Summary\nRuns kubectl delete ns argo.\nEOF\n)\"",
+    "git commit -m \"$(cat <<'EOF'\nfix: stop helm uninstall x\nEOF\n)\"",
+    "cd docs && cat > r.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "mkdir -p docs/a docs/b && cat > docs/a/r.md <<'EOF'\nhelm uninstall x\nEOF",
+    "cd docs && mkdir -p plans && tee plans/r.md <<'EOF'\nterraform destroy\nEOF",
+    "cat > 'docs/x.md' <<'EOF'\nkubectl delete ns argo\nEOF",
+    "tee 'notes.md' <<'EOF'\nkubectl delete ns argo\nEOF",
+    "echo 'kubectl delete ns argo' | tee -a 'notes.md'",
+    "printf '%s\\n' 'kubectl delete ns argo' > 'notes.md'",
+]
+
+REAL_DELETE_DENIED = [
+    "kubectl delete ns argo",
+    "foo && kubectl delete ns argo",
+    "bash -c 'kubectl delete ns argo'",
+    "eval 'kubectl delete ns argo'",
+    "kubectl exec -i p -- sh <<EOF\nkubectl delete ns argo\nEOF",
+    'echo "$(kubectl delete ns argo)"',
+    "echo $(kubectl delete ns argo)",
+    'echo "`kubectl delete ns argo`"',
+    "kubectl delete ns argo <<EOF\nx\nEOF",
+    "cat <<'EOF'\nnote\nEOF\nkubectl delete ns argo",
+    "cat <<EOF\n$(kubectl delete ns argo)\nEOF",
+    "bash <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' | sh\nhelm uninstall x\nEOF",
+    "echo hi <<X\nkubectl delete ns argo",
+    'echo "<<X"\nkubectl delete ns argo\nX',
+    "# don't\nkubectl delete ns argo",
+    "echo 'it' && terraform destroy",
+    "bash -c \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    "sh -c \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    "eval \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    'eval "$(cat <<EOF\nkubectl delete ns argo\nEOF\n)"',
+    "bash -c \"$(cat <<'EOF'\nterraform destroy\nEOF\n)\"",
+    "x=$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n); $x",
+    "x=$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n); eval \"$x\"",
+    "source /dev/stdin <<'EOF'\nkubectl delete ns argo\nEOF",
+    ". /dev/stdin <<'EOF'\nkubectl delete ns argo\nEOF",
+    "(cat <<'EOF'\nkubectl delete ns argo\nEOF\n) | bash",
+    "{ cat <<'EOF'\nkubectl delete ns argo\nEOF\n} | bash",
+    "cat <<'EOF' | ash\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' | fish\nkubectl delete ns argo\nEOF",
+    "tee >(bash) <<'EOF'\nkubectl delete ns argo\nEOF",
+    "if true; then\ncat <<'EOF'\nkubectl delete ns argo\nEOF\nfi | bash",
+    'eval echo "x; kubectl delete ns argo"',
+    "eval echo '$(kubectl delete ns argo)'",
+    'echo "x; kubectl delete ns argo" | bash',
+    "echo '$(kubectl delete ns argo)' | sh",
+    'echo "x; kubectl delete ns argo" | tee /dev/null | bash',
+    'ssh host "x; kubectl delete ns argo"',
+    "printf -v c 'x; kubectl delete ns argo'; eval \"$c\"",
+    "cat <<E'O'F\nx\nEOF\nkubectl delete ns argo\nE",
+    'cat <<E"OF"\nx\nEOF\nkubectl delete ns argo\nE',
+    "cat <<E\\OF\nx\nEOF\nkubectl delete ns argo\nE",
+    "cat <<A$B\nx\nA$B\nkubectl delete ns argo\nA",
+    "cat <<A${B}\nx\nA${B}\nkubectl delete ns argo\nA",
+    "cat > r.md <<E'O'F\nx\nEOF\nkubectl delete ns argo\nE",
+    "gh pr create --dry-run --body \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\" | bash",
+    "git commit -m \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\" | sh",
+    "tee x.sh <<'EOF' && sh x.sh\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' >x; bash x\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' >x & bash x\nkubectl delete ns argo\nEOF",
+    "cat <<EOF-x\nx\nEOF-x\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF'.x\nx\nEOF.x\nkubectl delete ns argo\nEOF",
+    "cat <<EOF:\nx\nEOF:\nkubectl delete ns argo\nEOF",
+    "cat <<EOF\r\nx\nEOF\r\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF'\r\nx\nEOF\r\nkubectl delete ns argo\nEOF",
+    "cat <<EOF \\\n; kubectl delete ns argo\nx\nEOF",
+    "cat() { bash; }; cat <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat() { bash; }\ncat <<'EOF'\nkubectl delete ns argo\nEOF",
+    "trap 'bash /tmp/x.sh' EXIT; cat <<'EOF' > /tmp/x.sh\nkubectl delete ns argo\nEOF",
+    "coproc bash; cat <<'EOF' >&${COPROC[1]}\nkubectl delete ns argo\nEOF",
+    "mkfifo f; (bash f &); cat <<'EOF' > f\nkubectl delete ns argo\nEOF",
+    "cat <<EOF\nEO\\\nF\nkubectl delete ns argo\nEOF",
+    "printf -v 'a[$(kubectl delete ns argo)]' x",
+    "printf -v 'a[`kubectl delete ns argo`]' x",
+    "printf -v a x; kubectl delete ns argo",
+    'git commit -m "$(cat <<\'EOF\'\nx\nEOF)"\nkubectl delete ns argo\nEOF\n)"',
+    'gh pr create --body "$(cat <<\'EOF\'\nx\nEOF)"\nkubectl delete ns argo\nEOF\n)"',
+    "cat > r.md <<'EOF'\nx\nEOF)\nkubectl delete ns argo\nEOF",
+    "cat > r.md <<-'EOF'\nx\n\tEOF;\nkubectl delete ns argo\n\tEOF",
+    "cd x && kubectl delete ns argo <<EOF\nx\nEOF",
+    "cd $(kubectl delete ns argo) && cat <<'EOF' > f\nx\nEOF",
+    "mkdir -p x; kubectl delete ns argo",
+    "mkdir -p x && kubectl delete ns argo",
+    "cat > '$(kubectl delete ns argo)' <<'EOF'\nx\nEOF\nkubectl delete ns argo",
+]
+
+
+@pytest.mark.parametrize("cmd", MENTION_ALLOWED)
+def test_mention_in_heredoc_or_quoted_text_is_allowed(cmd):
+    assert decide(cmd) is None, f"guard wrongly blocked a mention: {cmd!r}"
+
+
+@pytest.mark.parametrize("cmd", REAL_DELETE_DENIED)
+def test_executed_destructive_command_is_still_denied(cmd):
+    assert decide(cmd) is not None, f"guard failed to block: {cmd!r}"
+
+
+def test_quoted_separator_in_echo_is_not_an_idle_noop():
+    assert decide("echo 'waiting; true'") is None

@@ -20,7 +20,7 @@ import os
 import re
 import shlex
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -122,7 +122,10 @@ SEPARATORS = re.compile(r"(?:\|\||&&|;|\||\n)")
 # (pattern, reason). Patterns are matched against each stripped segment.
 KUBECTL_BULK_REASON = (
     "Bulk / cluster-scoped kubectl delete is blocked. Delete a single "
-    "named namespaced resource, or run this one yourself."
+    "named namespaced resource, or run this one yourself. An exact-command Go "
+    "approval allows it: file orchestrator_approval_ask whose subject is this exact "
+    "single command line (no pipes, no &&), then rerun it. After a plugin upgrade, "
+    "restart the session before the new guard loads."
 )
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
@@ -277,7 +280,7 @@ _IDLE_NOOP_SEGMENT = re.compile(
 )
 
 
-def segments(cmd: str):
+def segments(cmd: str) -> Iterator[str]:
     for raw in SEPARATORS.split(cmd):
         seg = raw.strip()
         # strip leading env assignments and common prefixes so `FOO=1 sudo
@@ -358,13 +361,94 @@ def _wrapped(cmd: str):
         yield inner.replace('\\"', '"') if quoted[0] == '"' else inner
 
 
-def guard_segments(cmd: str, depth: int = 0):
-    """Yield (original, normalized) segments, recursing into wrappers and substitutions."""
+# Data-only commands, matched with re.fullmatch against the whole command (print) or its
+# first line (heredoc openers). Anything else is checked as command text: fail closed.
+_WORD = r"[A-Za-z_][A-Za-z0-9_]*"
+_PATH = r"[A-Za-z0-9_./~-]+"
+_TOKEN = r"[A-Za-z0-9_./:@%=-]+"
+_INERT_QUOTED = r"""'[^']*'|"[^"$`\\]*\""""
+_HEREDOC_OP = rf"<<(?P<tabs>-?) *(?P<q>['\"]?)(?P<word>{_WORD})(?P=q)"
+# A redirect or tee target: a plain path, or one in single quotes.
+_TARGET = rf"(?:{_PATH}|'{_PATH}')"
+_TO_FILE = rf"(?: +>>? *{_TARGET})?"
+# echo, printf (no options: -v assigns and evaluates subscripts) or cat of plain or inert
+# quoted words, optionally into a file or tee.
+_PRINT = re.compile(
+    rf" *(?:echo|printf(?! +['\"]?-)|cat)(?: +(?:{_TOKEN}|{_INERT_QUOTED}))+"
+    rf"(?:{_TO_FILE}| *\| *tee(?: +-a)?(?: +{_TARGET})*) *"
+)
+# A heredoc fed to cat, tee or a git commit/tag message on stdin, optionally after
+# `cd PATH && ` and `mkdir -p PATH... && `.
+_DATA_OPENER = re.compile(
+    rf" *(?:cd +{_PATH} *&& *)?(?:mkdir +-p(?: +{_PATH})+ *&& *)?"
+    rf"(?:cat|tee(?: +-a)?(?: +{_TARGET})+|git +(?:commit|tag)(?: +-[a-zA-Z]+)* +-F +-)"
+    rf"{_TO_FILE} +{_HEREDOC_OP}{_TO_FILE} *"
+)
+# A `"$(cat <<EOF` message argument of git commit/tag, gh pr/issue/release, glab mr/issue/release.
+_MESSAGE_OPENER = re.compile(
+    rf"(?P<prefix> *(?:git +(?:commit|tag)(?: +-[a-zA-Z]+)* +(?:-m|--message)[ =]"
+    rf"|(?:gh +(?:pr|issue|release)|glab +(?:mr|issue|release)) +[a-z-]+"
+    rf"(?: +--?[a-z-]+(?: +(?:{_TOKEN}|{_INERT_QUOTED}))?)*"
+    rf" +--?(?:body|message|description|notes|title|m|b|d)[ =]))"
+    rf"\"\$\( *cat +{_HEREDOC_OP} *"
+)
+# The line after a message heredoc terminator: the closing `)"` and plain arguments only.
+_MESSAGE_CLOSE = re.compile(rf' *\)"(?P<args>(?: +{_TOKEN})*) *')
+
+
+def _heredoc_text(cmd: str) -> tuple[str, list[str]]:
+    """(text that runs, unquoted bodies whose substitutions run) for a data heredoc.
+
+    Only a heredoc opened on the first line by _DATA_OPENER or _MESSAGE_OPENER, closed by a
+    line that is exactly its word, is dropped; every other command is returned whole.
+    """
+    first, _, rest = cmd.partition("\n")
+    m = _DATA_OPENER.fullmatch(first) or _MESSAGE_OPENER.fullmatch(first)
+    if not m:
+        return cmd, []
+    lines = rest.split("\n")
+    strip = "\t" if m["tabs"] else ""
+    end = next((j for j, line in enumerate(lines) if line.lstrip(strip) == m["word"]), None)
+    if end is None:
+        return cmd, []
+    body, after = lines[:end], lines[end + 1 :]
+    # Bash may end the body at a line that only starts with the word (`EOF)` in $( ).
+    if any(line.lstrip(strip).startswith(m["word"]) for line in body):
+        return cmd, []
+    # Unquoted, a trailing backslash joins lines, so bash may end the body earlier.
+    if not m["q"] and any(line.endswith("\\") for line in body):
+        return cmd, []
+    if m.re is _MESSAGE_OPENER:
+        close = _MESSAGE_CLOSE.fullmatch(after[0]) if after else None
+        if not close:
+            return cmd, []
+        first, after = f"{m['prefix']}MESSAGE{close['args']}", after[1:]
+    return "\n".join([first, *after]), [] if m["q"] else ["\n".join(body)]
+
+
+def _executed_text(cmd: str) -> tuple[str, list[str]]:
+    """(text that runs, heredoc bodies whose substitutions run) of a top-level command."""
+    if "\r" in cmd:
+        return cmd, []
+    if _PRINT.fullmatch(cmd):
+        return re.sub(_INERT_QUOTED, "''", cmd), []
+    return _heredoc_text(cmd)
+
+
+def guard_segments(cmd: str, depth: int = 0) -> Iterator[tuple[str, str]]:
+    """Yield (original, normalized) segments, recursing into wrappers and substitutions.
+
+    At the top level, quoted text of a lone print and the body of a data heredoc
+    (_executed_text) are not commands; an unquoted body still runs its substitutions.
+    """
     if depth > _MAX_DEPTH:
         return
-    for inner in (*_wrapped(cmd), *_substitutions(cmd)):
+    text, bodies = (cmd, []) if depth else _executed_text(cmd)
+    inners = [*_wrapped(text), *_substitutions(text)]
+    inners += [inner for body in bodies for inner in _substitutions(body)]
+    for inner in inners:
         yield from guard_segments(inner, depth + 1)
-    for seg in segments(cmd):
+    for seg in segments(text):
         yield seg, _normalize(seg)
 
 
