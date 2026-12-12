@@ -370,3 +370,56 @@ def test_cluster_delete_denied_without_reachable_approvals(env):
     proc = _run(CMD, env)
     assert "permissionDecision" in proc.stdout
     assert FAKE_TOKEN not in proc.stdout + proc.stderr
+
+
+def test_cluster_delete_denial_names_approval_and_restart():
+    reason = decide(CMD)
+    assert "orchestrator_approval_ask" in reason
+    assert "restart" in reason
+
+
+# --- executed text only: heredoc bodies and quoted data are not commands -----
+
+MENTION_ALLOWED = [
+    "cat > r.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat > r.md <<EOF\nhelm uninstall argo\nterraform destroy\nEOF",
+    "cat > r.md <<-'EOF'\n\tkubectl delete ns argo; helm uninstall x\n\tEOF",
+    "cat > r.md <<'EOF'\nRun `kubectl delete ns argo` after approval.\nEOF\nls r.md",
+    "tee notes.md <<'EOF'\nterraform destroy\nEOF",
+    "git commit -F - <<'EOF'\nfix: guard kubectl delete ns argo\nEOF",
+    'echo "note; kubectl delete ns argo"',
+    "echo 'run `kubectl delete ns argo` later'",
+    "printf '%s\\n' \"a\nhelm uninstall x\"",
+    "echo 'done && terraform destroy' | tee -a notes.md",
+    "cat 'x | kubectl delete ns argo'",
+]
+
+REAL_DELETE_DENIED = [
+    "kubectl delete ns argo",
+    "foo && kubectl delete ns argo",
+    "bash -c 'kubectl delete ns argo'",
+    "eval 'kubectl delete ns argo'",
+    "kubectl exec -i p -- sh <<EOF\nkubectl delete ns argo\nEOF",
+    'echo "$(kubectl delete ns argo)"',
+    "echo $(kubectl delete ns argo)",
+    'echo "`kubectl delete ns argo`"',
+    "kubectl delete ns argo <<EOF\nx\nEOF",
+    "cat <<'EOF'\nnote\nEOF\nkubectl delete ns argo",
+    "cat <<EOF\n$(kubectl delete ns argo)\nEOF",
+    "bash <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' | sh\nhelm uninstall x\nEOF",
+    "echo hi <<X\nkubectl delete ns argo",
+    'echo "<<X"\nkubectl delete ns argo\nX',
+    "# don't\nkubectl delete ns argo",
+    "echo 'it' && terraform destroy",
+]
+
+
+@pytest.mark.parametrize("cmd", MENTION_ALLOWED)
+def test_mention_in_heredoc_or_quoted_text_is_allowed(cmd):
+    assert decide(cmd) is None, f"guard wrongly blocked a mention: {cmd!r}"
+
+
+@pytest.mark.parametrize("cmd", REAL_DELETE_DENIED)
+def test_executed_destructive_command_is_still_denied(cmd):
+    assert decide(cmd) is not None, f"guard failed to block: {cmd!r}"

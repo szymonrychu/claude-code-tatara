@@ -115,14 +115,17 @@ def from_claude_payload(payload: Any, event: str, default_kind: str = "other") -
 # Policy sources: the plugin's own rules/terraform.md and rules/sops.md.
 
 # Split a compound command into the individual commands it will run.
-# Deliberately naive about quoting edge cases: over-splitting only means we
-# inspect more segments than strictly necessary, which is the safe direction.
+# Separators inside quotes do not split; when quotes do not balance the split
+# falls back to naive, since over-splitting is the safe direction.
 SEPARATORS = re.compile(r"(?:\|\||&&|;|\||\n)")
 
 # (pattern, reason). Patterns are matched against each stripped segment.
 KUBECTL_BULK_REASON = (
     "Bulk / cluster-scoped kubectl delete is blocked. Delete a single "
-    "named namespaced resource, or run this one yourself."
+    "named namespaced resource, or run this one yourself. An exact-command Go "
+    "approval allows it: file orchestrator_approval_ask whose subject is this exact "
+    "single command line (no pipes, no &&), then rerun it. After a plugin upgrade, "
+    "restart the session (handoff) before the new guard loads."
 )
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
@@ -277,8 +280,38 @@ _IDLE_NOOP_SEGMENT = re.compile(
 )
 
 
+def _split(cmd: str) -> tuple[list[str], str]:
+    """Split on SEPARATORS outside quotes; also return the quote left open at the end."""
+    parts: list[str] = []
+    start, quote, i = 0, "", 0
+    while i < len(cmd):
+        c = cmd[i]
+        if quote == "'":
+            quote = "" if c == "'" else quote
+        elif c == "\\":
+            i += 1
+        elif quote:
+            quote = "" if c == '"' else quote
+        elif c in "'\"":
+            quote = c
+        elif m := SEPARATORS.match(cmd, i):
+            parts.append(cmd[start:i])
+            i = start = m.end()
+            continue
+        i += 1
+    return [*parts, cmd[start:]], quote
+
+
 def segments(cmd: str):
-    for raw in SEPARATORS.split(cmd):
+    for _, seg in _raw_segments(cmd):
+        yield seg
+
+
+def _raw_segments(cmd: str):
+    """Yield (raw, seg): each top-level command as written, and with its prefixes dropped."""
+    text = _COMMENT.sub(lambda m: m.group(1) or "", cmd)
+    parts, open_quote = _split(text)
+    for raw in SEPARATORS.split(text) if open_quote else parts:
         seg = raw.strip()
         # strip leading env assignments and common prefixes so `FOO=1 sudo
         # terraform destroy` still matches the `terraform` rule
@@ -292,7 +325,7 @@ def segments(cmd: str):
             else:
                 break
         if seg:
-            yield seg
+            yield raw, seg
 
 
 def is_idle_noop(cmd: str) -> bool:
@@ -358,13 +391,34 @@ def _wrapped(cmd: str):
         yield inner.replace('\\"', '"') if quoted[0] == '"' else inner
 
 
+# A heredoc fed to a shell (`bash <<EOF`, `cat <<EOF | sh`, `ssh host <<EOF`) runs its body.
+_SHELL_FED = re.compile(r"(?:^|[\s;&|(/])(?:ba|z|da|k|s)?sh(?![\w.-])")
+# cat, echo, printf and tee only print their arguments: a single-quoted one never runs.
+_DATA_SINKS = {"cat", "echo", "printf", "tee"}
+_SINGLE_QUOTED_ARG = re.compile(r"""(\\.|"(?:[^"\\]|\\.)*")|'[^']*'""", re.S)
+
+
 def guard_segments(cmd: str, depth: int = 0):
-    """Yield (original, normalized) segments, recursing into wrappers and substitutions."""
+    """Yield (original, normalized) segments of the executed text.
+
+    Heredoc bodies are data unless a shell reads them; an unquoted body still
+    runs its substitutions. Recurses into wrappers and substitutions.
+    """
     if depth > _MAX_DEPTH:
         return
-    for inner in (*_wrapped(cmd), *_substitutions(cmd)):
-        yield from guard_segments(inner, depth + 1)
-    for seg in segments(cmd):
+    text, bodies = _heredocs(cmd)
+    for opener, body, quoted in bodies:
+        if _SHELL_FED.search(opener):
+            yield from guard_segments(body, depth + 1)
+        elif not quoted:
+            for inner in _substitutions(body):
+                yield from guard_segments(inner, depth + 1)
+    for raw, seg in _raw_segments(text):
+        scan = raw
+        if seg.split(None, 1)[0].rsplit("/", 1)[-1] in _DATA_SINKS:
+            scan = _SINGLE_QUOTED_ARG.sub(lambda m: m.group(1) or "", raw)
+        for inner in (*_wrapped(scan), *_substitutions(scan)):
+            yield from guard_segments(inner, depth + 1)
         yield seg, _normalize(seg)
 
 
@@ -428,19 +482,41 @@ _HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 _COMMENT = re.compile(r"""('[^']*'|"(?:\\.|[^"\\])*"|\\.)|(?<![^\s();<>|&])#[^\n]*""", re.S)
 
 
+def _heredocs(command: str) -> tuple[str, list[tuple[str, str, bool]]]:
+    """Split heredoc bodies out of command: (text without them, [(opener, body, quoted)]).
+
+    A `<<` inside quotes is not a heredoc, and an unterminated one keeps its lines.
+    """
+    lines = command.split("\n")
+    kept: list[str] = []
+    bodies: list[tuple[str, str, bool]] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        kept.append(line)
+        i += 1
+        for m in _HEREDOC.finditer(line):
+            if _split(line[: m.start()])[1]:
+                continue
+            word, tabs = m.group(3), bool(m.group(1))
+            end = next(
+                (
+                    j
+                    for j in range(i, len(lines))
+                    if (lines[j].lstrip("\t") if tabs else lines[j]) == word
+                ),
+                None,
+            )
+            if end is None:
+                break
+            bodies.append((line, "\n".join(lines[i:end]), bool(m.group(2))))
+            i = end + 1
+    return "\n".join(kept), bodies
+
+
 def _strip_heredocs(command: str) -> str:
     """Drop heredoc bodies (data, not commands) up to their terminator line."""
-    kept: list[str] = []
-    pending: list[tuple[str, bool]] = []
-    for line in command.split("\n"):
-        if pending:
-            word, tabs = pending[0]
-            if (line.lstrip("\t") if tabs else line) == word:
-                pending.pop(0)
-            continue
-        kept.append(line)
-        pending = [(m.group(3), bool(m.group(1))) for m in _HEREDOC.finditer(line)]
-    return "\n".join(kept)
+    return _heredocs(command)[0]
 
 
 def _tokens(command: str) -> list[str]:
