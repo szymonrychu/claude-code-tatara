@@ -91,7 +91,11 @@ Origins are on GitHub: changes land through pull requests (PRs), via `gh`.
    build the subsystem. Difficulty changes sequencing, never whether it gets done. The only
    acceptable non-delivery is a genuine blocker: name it and ask. Never cut corners or reduce
    scope (see "Housekeeping rules": full scope). Do not widen scope; a tangent gets exactly
-   one line, "noted, not doing now: <thing>", and work continues.
+   one line, "noted, not doing now: <thing>", and work continues. When the `orchestrator_mindmap_*`
+   tools exist, also record it, and every option deferred at a spec gate, as a mind map node
+   (orchestrator_mindmap_node): topic "Deferred: <idea>" (the prefix is how dreaming finds these
+   nodes), status seed, a growth area "Reopen when: <condition>", linked with relation `informs`
+   to the spec or task it came from. Dreaming reopens them.
 4. **Never report waiting.** "Waiting", "holding", "blocked", "nothing to do yet" are a
    signal you have not found the work. Enumerate every open item (PR/MR, pipeline, branch,
    worktree, background task) and act on its state:
