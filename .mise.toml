@@ -10,6 +10,7 @@ gitleaks = "8.30.1"
 gh = "2.101.0"
 "pipx:pytest" = "9.1.1"
 "pipx:pre-commit" = "4.6.0"
+"npm:@colbymchenry/codegraph" = "1.6.7"
 
 [tasks.test]
 description = "Run every test family (mise-tasks/test/*)"

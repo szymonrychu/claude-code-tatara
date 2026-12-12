@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+# S-367: pod-only tool (codegraph), not needed in CI
+env:
+  MISE_DISABLE_TOOLS: npm:@colbymchenry/codegraph
+
 jobs:
   check:
     runs-on: ubuntu-latest
