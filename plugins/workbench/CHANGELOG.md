@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.6.0 - 2026-12-12
+
+### Features
+
+- workbench: park-on-decisions marks owner-only blockers and resumes from task_get (S-306) (083e4f9)
+
+### Other
+
+- chore: bump agents-orchestrator to v16.17.2 and agents-helmfile (S-301 claim while saving) (c7ace5d)
+- chore: bump agents-taskboard to v1.1.0 and agents-helmfile (S-306) (fc0a71e)
+
 ## v5.5.2 - 2026-12-12
 
 ### Fixes
