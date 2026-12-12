@@ -469,15 +469,37 @@ def _top_level(prefix: str) -> bool:
     )
 
 
+def _unpiped_recorder(split: _Split, k: int) -> bool:
+    """True when parts[k] is a recorder whose output is not piped onward."""
+    return _recorder(split, k) and (k == len(split.seps) or split.seps[k] != "|")
+
+
+# `2>&1`, `>&2`, `<&0`, `&>f`: redirections, not command separators.
+_AMP_REDIRECT = re.compile(r"\d*[<>]&-?\d*|&>>?")
+
+
+def _ends_line(rest: str) -> bool:
+    """True when no other command follows on the opener line after the heredoc."""
+    bare = _AMP_REDIRECT.sub("", _QUOTED_TEXT.sub("", rest))
+    return not any(c in bare for c in ";&|")
+
+
 def _is_data_heredoc(before: str, line: str, start: int) -> bool:
-    """True when the heredoc at line[start] feeds a top-level recorder not piped onward."""
+    """True when the heredoc at line[start] feeds a top-level recorder not piped onward,
+    and is the last command on its opener line."""
     split = _split(line)
     k, offset = split.part_at(start)
     return (
         _top_level(before + "\n" + line[:offset])
-        and _recorder(split, k)
-        and (k == len(split.seps) or split.seps[k] != "|")
+        and _unpiped_recorder(split, k)
+        and _ends_line(line[start:])
     )
+
+
+def _odd_delimiter(cmd: str) -> bool:
+    """True when a heredoc delimiter is not a plain or fully quoted word (`E'O'F`, `A$B`):
+    the regex would end its body at the wrong line."""
+    return any(re.match(r"[\w'\"\\$]", cmd[m.end() :]) for m in _HEREDOC.finditer(cmd))
 
 
 def _message_heredocs(cmd: str) -> tuple[str, list[Heredoc]]:
@@ -493,6 +515,7 @@ def _message_heredocs(cmd: str) -> tuple[str, list[Heredoc]]:
         message = (
             not (m.group(5) and not m.group(1))
             and _MESSAGE_COMMAND.match(split.parts[k].strip())
+            and _unpiped_recorder(split, k)
             and _top_level(marked[:offset])
         )
         text = text.replace(mark, "MESSAGE" if message else m.group(0))
@@ -506,14 +529,16 @@ def guard_segments(cmd: str, depth: int = 0):
 
     At the top level a heredoc body is dropped only when it is provably data: fed to a
     top-level recorder (cat, tee, git commit, gh pr) whose output is not piped on, or a
-    `$(cat <<EOF)` message argument of git, gh or glab. An unquoted dropped body still
-    runs its substitutions. Every other body stays command text. Recurses into
-    wrappers and substitutions.
+    `$(cat <<EOF)` message argument of git, gh or glab, never piped onward. A data
+    heredoc must also end its opener line, and any odd delimiter (`E'O'F`, `A$B`)
+    keeps every body in the command as text. An unquoted dropped body still runs its
+    substitutions. Every other body stays command text. Recurses into wrappers and
+    substitutions.
     """
     if depth > _MAX_DEPTH:
         return
     text, bodies = cmd, []
-    if not depth and ">(" not in cmd:
+    if not depth and ">(" not in cmd and not _odd_delimiter(cmd):
         text, bodies = _message_heredocs(cmd)
         text, data = _heredocs(text, _is_data_heredoc)
         bodies += data

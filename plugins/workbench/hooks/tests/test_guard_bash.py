@@ -438,6 +438,17 @@ REAL_DELETE_DENIED = [
     'echo "x; kubectl delete ns argo" | tee /dev/null | bash',
     'ssh host "x; kubectl delete ns argo"',
     "printf -v c 'x; kubectl delete ns argo'; eval \"$c\"",
+    "cat <<E'O'F\nx\nEOF\nkubectl delete ns argo\nE",
+    'cat <<E"OF"\nx\nEOF\nkubectl delete ns argo\nE',
+    "cat <<E\\OF\nx\nEOF\nkubectl delete ns argo\nE",
+    "cat <<A$B\nx\nA$B\nkubectl delete ns argo\nA",
+    "cat <<A${B}\nx\nA${B}\nkubectl delete ns argo\nA",
+    "cat > r.md <<E'O'F\nx\nEOF\nkubectl delete ns argo\nE",
+    "gh pr create --dry-run --body \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\" | bash",
+    "git commit -m \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\" | sh",
+    "tee x.sh <<'EOF' && sh x.sh\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' >x; bash x\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' >x & bash x\nkubectl delete ns argo\nEOF",
 ]
 
 
