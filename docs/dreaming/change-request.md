@@ -10,7 +10,7 @@ Each night the leader of a project's dream run writes one spec per room with cha
   produced and an acceptance criterion, followed by a ```mermaid steps block whose nodes are the
   step ids. A plan.md that is only a mermaid block is wrong whenever there are items.
 
-The run applies the Notes, Skills and Mind map steps itself. It files each CONFLICT as a decision
+The run applies the Notes, Skills and any-rag map steps itself. It files each CONFLICT as a decision
 (`decision_ask`) on the task `dreaming: <project-slug>` and each Prompt update as a proposal
 (`proposal_put` on a preset of the project); the owner answers on the taskboard. Nothing is
 handed to another session.
@@ -92,17 +92,17 @@ Provided information, Repeatable workflows.
 
     <skill body: the steps with their inputs>
 
-## Mind map
+## any-rag map
 
-### M1 node_create | node_update | edge_create | edge_delete | note_put | link
+### M1 ingest | delete_document | link | unlink | set_meta
 - Project: <project slug>, map: <map slug>
-- Target: <node id or new node title>
-- Change: <fields and values, or edge from <node> to <node> with its kind>
+- Target: <document path in mm-<project> or new document topic>
+- Change: <fields and values, or link from <document> to <document> with its relation>
 - Evidence: <citations>
 - Why: <one line>
-- Ref: <node or edge id>
+- Ref: <document path or link id>
 - Status: applied | pending (<reason>)
-- Acceptance: <e.g. mindmap_node returns the new fields>
+- Acceptance: <e.g. get_document returns the new fields>
 
 ## Prompt updates
 

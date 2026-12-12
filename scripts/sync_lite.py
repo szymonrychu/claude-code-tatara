@@ -90,7 +90,7 @@ SUBSTITUTIONS: dict[str, list[tuple[str, str, bool]]] = {
     "skills/start-research/SKILL.md": [
         (r"\bworkbench:(?=research-)", "workbench-lite:", True),
         ("mise exec -- bash ", "bash ", False),
-        # the orchestrator mind map section needs orchestrator_* tools lite never assumes
+        # the any-rag hand-off section needs orchestrator_* tools lite never assumes
         (
             "- The four `research-*` skills (`research-docs`, `research-code-external`,\n"
             "  `research-code-internal`, `research-papers`) are the single-lens entry points;\n"
@@ -103,7 +103,7 @@ SUBSTITUTIONS: dict[str, list[tuple[str, str, bool]]] = {
             "- Add `docs/research/` to the repo's ignore list if briefs should stay local.",
             False,
         ),
-        (r"## Mind map hand-off and recording\n.*?\n\n(?=## )", "", True),
+        (r"## any-rag hand-off and recording\n.*?\n\n(?=## )", "", True),
     ],
 }
 
