@@ -26,6 +26,7 @@ WAIT_VERBS = (
         re.I,
     ),
     re.compile(r"\bmerge and wait\b", re.I),
+    re.compile(r"\buntil\s+(\w+\s+){0,3}green\b", re.I),
     re.compile(r"\bpoll(s|ed|ing)?\b", re.I),
     re.compile(r"\bMonitor\b"),
     re.compile(r"\brun_in_background\b"),
