@@ -222,10 +222,11 @@ prompt; indented blocks are the exact text, line breaks free):
 
        For each component under code/ whose mise tasks include `eval` (today only any-rag: `mise
        run eval -- --compare docs/eval/baseline.json`, a few minutes, local model, no keys), run
-       it on the tip of its default branch in a fresh clone under /tmp, never the shared checkout.
+       it on the tip of its default branch in a fresh clone (`git clone --depth 1 <the component's origin
+       URL> /tmp/eval-<component>`, run the eval there), never the shared checkout.
        Record the numbers in research.md of the dated `dreaming-PROJECT_SLUG-<YYYY-MM-DD>` spec and
        on the component's mind map node. A significant regression (the paired bootstrap CI
-       excludes 0) or a measured gain from a candidate goes to 3b as an improve-* spec with the
+       excludes 0) or a measured gain from a candidate goes to 3b as a draft improve-* spec with the
        before and after numbers.
 
        ## 3b. Improvement specs (owner rule, 2026-11-30)
@@ -236,12 +237,12 @@ prompt; indented blocks are the exact text, line breaks free):
        - First spec_list and task_list in P: skip any candidate already covered by a spec or task
          (open, approved, done or rejected). If an improvement spec from an earlier dream run is
          still unanswered, file at most one new spec this run; measured product specs (with
-         before and after numbers) are exempt.
+         before and after numbers) are exempt from this limit and from the 1-2 pick cap.
        - Pick the 1-2 candidates with the best value for effort and risk. Prefer few strong specs
          over many weak ones; file none when no candidate is strong enough, and say why in plan.md
          of the dated dreaming spec (section 4 creates it; this outcome counts as an item of the
          unbound material, so a 3b run always has that spec).
-       - Per pick: one spec_push (name `improve-<short-slug>`, title, labels dreaming,
+       - Per pick: one draft spec_push (name `improve-<short-slug>`, title, labels dreaming,
          improvement); plan.md holds the problem, the proposal, the component and where it plugs
          in, value, effort, risk and acceptance criteria, plus the steps as a ```mermaid block
          (the gate refuses a spec without research.md and plan.md with mermaid); request.md only
@@ -250,6 +251,7 @@ prompt; indented blocks are the exact text, line breaks free):
        - Split each spec into its implementation tasks (task_create with the spec, project P,
          labels dreaming, improvement, one task per reviewable step, each with scope and
          acceptance criteria), linked to the spec and to the map nodes (mindmap_link).
+       - An idea this run itself defers is recorded as a "Deferred: " node (AGENTS.md ground rule 3).
        - The spec gate applies: no implementation starts until the owner approves the spec or
          answers all its questions. You never implement anything yourself.
 
@@ -268,7 +270,7 @@ prompt; indented blocks are the exact text, line breaks free):
 7. dream-agents only, step 1 (Preflight): add after item 4:
 
        5. any-rag index: in the workbench checkout run in the background
-          `mkdir -p .cache/any-rag; export ANY_RAG_DATABASE__URL=file:/workdir/workdir/.cache/any-rag/dream.db
+          `mkdir -p /workdir/workdir/.cache/any-rag; export ANY_RAG_DATABASE__URL=file:/workdir/workdir/.cache/any-rag/dream.db
           ANY_RAG_EMBEDDERS__MINILM__KIND=local
           ANY_RAG_EMBEDDERS__MINILM__MODEL=sentence-transformers/all-MiniLM-L6-v2
           ANY_RAG_ACCESS__ADMINS=dream ANY_RAG_LOCAL__PRINCIPAL__GROUPS=dream;
@@ -291,7 +293,7 @@ index persisted in the gitignored .cache/ of the workdir volume, so nightly inge
               "ANY_RAG_LOCAL__PRINCIPAL__GROUPS": "dream"}}}
 
 Sizes: the base prompt is 9533 characters (the Checks command); rendered with
-PROJECT_SLUG=infrastructure and insertions 1-6 13202, with 1-7 14054, below 16384.
+PROJECT_SLUG=infrastructure and insertions 1-6 13424, with 1-7 14284, below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks
