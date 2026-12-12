@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.5.2 - 2026-12-12
+
+### Fixes
+
+- guard-bash ignores heredoc and print text that only mentions blocked commands (strict grammar; S-327). Restart the session after upgrading so the new guard loads.
+- workbench: guard-bash matches executed text, not heredoc or quoted data (S-327) (31e9c3c)
+- workbench: guard-bash drops heredoc bodies only when provably data (S-327) (5a6d169)
+- workbench: guard-bash fails closed on odd heredoc delimiters and trailing commands (S-327) (76108d3)
+- workbench: guard-bash drops heredoc and print text only by a strict grammar (S-327) (69b6a48)
+- workbench: guard-bash rejects printf options and early heredoc ends (S-327) (82451eb)
+
 ## v5.5.1 - 2026-12-12
 
 ### Fixes
