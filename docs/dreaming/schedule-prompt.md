@@ -212,8 +212,8 @@ prompt; indented blocks are the exact text, line breaks free):
          sessions), list the improvements with the highest value for effort that are not yet done,
          not already covered by an open spec or task, and not rejected earlier. For each: the map
          document paths, the value, effort and risk as recorded in the documents, and the component. Also
-         list the open deferred documents (`find_by_meta` status=seed in `mm-<project>`, per
-         project of P, keeping those whose topic starts with "Deferred:") and check each "Reopen when" line against current evidence; a met
+         list the open deferred documents (`find_by_meta` key=status value=seed, then keep results whose
+         collection is `mm-<project>`, per project of P, and whose topic starts with "Deferred:") and check each "Reopen when" line against current evidence; a met
          condition makes the document a candidate.
 
 4. Sections 3a and 3b: insert between "## 3. Apply" (its whole list) and "## 4. Record":

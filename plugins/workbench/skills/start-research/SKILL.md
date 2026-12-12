@@ -52,8 +52,9 @@ the `Agent` tool - never the `Workflow` tool.
 
 ## any-rag hand-off and recording
 
-Only when the any-rag MCP tools are available. Before step 2, run any-rag `search` (hybrid) in
-the project collection `mm-<project>`, `graph` depth 2 from the best hits and `find_by_meta`
+Only when the any-rag MCP tools are available. Before step 2, run any-rag `search` with the default methods (vector, lexical, graph) in
+the project collection `mm-<project>`, `links` on each of the best hits (one hop; repeat on a
+linked hit for a second hop) and `find_by_meta`
 key `ref.<t-n>`; put the hits (paths, topics, short excerpts) in each researcher's prompt as
 prior art to extend, and mark each document used on the task with `set_meta` `ref.<t-n>=uses`.
 After step 5, record the brief: `ingest` an updated version of the matching document (path
