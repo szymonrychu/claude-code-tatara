@@ -89,6 +89,3 @@ The never-ask rule for operational steps applies to every session, with or witho
   `/approvals/<id>`); work updates are a bare list of links. The orchestrator refuses a send without a link or that asks a
   decision (`links_only`) and the agent rewrites.
 - Separately from approvals, a superleader relays non-chat sessions' open questions (decisions) as web-UI links, and never relays another chat-bound session's. Before relaying each link it re-reads the item (`orchestrator_task_get` view open_decisions, or the approvals list) and relays only ones still unanswered; a chat-bound superleader relays no links.
-- A change to a preset you cannot edit, of any project, goes as `orchestrator_proposal_put` (kind preset) with the full JSON merge
-  patch and the evidence in `reason`; never as an `orchestrator_session_send` relay. Rule text that lives in a superleader's own
-  notes (no preset): put the exact text in a task comment and send the superleader only the task link.
