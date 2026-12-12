@@ -30,3 +30,6 @@ The user's standing rules for every agent, harness and task.
     enough context to resume, then self-close. On the usage hard notice: stop at once and write the handoff
     (state, done, next steps); the session is stopped about 5 minutes after the notice
     reaches it. On the usage lifted notice: resume normal work.
+11. **Cross-project patches.** A change to a preset you cannot edit, of any project, goes as `orchestrator_proposal_put` (kind preset) with the full JSON merge
+    patch and the evidence in `reason`; never as an `orchestrator_session_send` relay. Rule text that lives in a superleader's own
+    notes (no preset): put the exact text in a task comment and send the superleader only the task link.
