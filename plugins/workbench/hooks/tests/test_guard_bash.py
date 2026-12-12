@@ -449,6 +449,18 @@ REAL_DELETE_DENIED = [
     "tee x.sh <<'EOF' && sh x.sh\nkubectl delete ns argo\nEOF",
     "cat <<'EOF' >x; bash x\nkubectl delete ns argo\nEOF",
     "cat <<'EOF' >x & bash x\nkubectl delete ns argo\nEOF",
+    "cat <<EOF-x\nx\nEOF-x\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF'.x\nx\nEOF.x\nkubectl delete ns argo\nEOF",
+    "cat <<EOF:\nx\nEOF:\nkubectl delete ns argo\nEOF",
+    "cat <<EOF\r\nx\nEOF\r\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF'\r\nx\nEOF\r\nkubectl delete ns argo\nEOF",
+    "cat <<EOF \\\n; kubectl delete ns argo\nx\nEOF",
+    "cat() { bash; }; cat <<'EOF'\nkubectl delete ns argo\nEOF",
+    "cat() { bash; }\ncat <<'EOF'\nkubectl delete ns argo\nEOF",
+    "trap 'bash /tmp/x.sh' EXIT; cat <<'EOF' > /tmp/x.sh\nkubectl delete ns argo\nEOF",
+    "coproc bash; cat <<'EOF' >&${COPROC[1]}\nkubectl delete ns argo\nEOF",
+    "mkfifo f; (bash f &); cat <<'EOF' > f\nkubectl delete ns argo\nEOF",
+    "cat <<EOF\nEO\\\nF\nkubectl delete ns argo\nEOF",
 ]
 
 
@@ -460,3 +472,7 @@ def test_mention_in_heredoc_or_quoted_text_is_allowed(cmd):
 @pytest.mark.parametrize("cmd", REAL_DELETE_DENIED)
 def test_executed_destructive_command_is_still_denied(cmd):
     assert decide(cmd) is not None, f"guard failed to block: {cmd!r}"
+
+
+def test_quoted_separator_in_echo_is_not_an_idle_noop():
+    assert decide("echo 'waiting; true'") is None
