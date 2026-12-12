@@ -72,7 +72,12 @@ def test_marketplace_plugins_resolves_relative_marketplace_path(tmp_path):
 def test_project_settings_install_official_superpowers_in_cloud():
     settings = json.loads((REPO / ".claude" / "settings.json").read_text())
     found = dict(css.marketplace_plugins(settings, REPO))
-    assert found["anthropics/claude-plugins-official"] == ["superpowers@claude-plugins-official"]
+    assert found["anthropics/claude-plugins-official"] == [
+        "superpowers@claude-plugins-official",
+        "pyright-lsp@claude-plugins-official",
+        "gopls-lsp@claude-plugins-official",
+        "typescript-lsp@claude-plugins-official",
+    ]
 
 
 def test_install_plugins_adds_marketplace_then_installs_each_at_user_scope(tmp_path):
