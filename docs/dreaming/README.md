@@ -102,7 +102,7 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
 - The step 3b (improvement specs) block applies only to the schedules listed in the section
   "Optional: improvement specs (3b)" of schedule-prompt.md; do not add it to the others. It
   also runs product evals (step 3a, every component with a mise `eval` task) and reopens deferred
-  mind map nodes; only `dream-agents` attaches the any-rag MCP (`session_overrides.mcp_servers`).
+  mind map nodes; only `dream-agents` attaches the any-rag MCP (`session_overrides.mcp_servers`). Its index persists in the gitignored .cache/ of the workdir volume (nightly ingest embeds only changed documents).
 - Some schedules carry owner customizations that live only in their schedule rows, so a schedule-prompt.md change is merged into those rows by
   hand (3-way), never overwritten.
 - Change the layout of request.md and plan.md in change-request.md; the prompt names it.

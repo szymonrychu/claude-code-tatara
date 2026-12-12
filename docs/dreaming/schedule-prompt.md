@@ -268,29 +268,30 @@ prompt; indented blocks are the exact text, line breaks free):
 7. dream-agents only, step 1 (Preflight): add after item 4:
 
        5. any-rag index: in the workbench checkout run in the background
-          `export ANY_RAG_DATABASE__URL=file:/tmp/any-rag.db ANY_RAG_EMBEDDERS__MINILM__KIND=local
+          `mkdir -p .cache/any-rag; export ANY_RAG_DATABASE__URL=file:/workdir/workdir/.cache/any-rag/dream.db
+          ANY_RAG_EMBEDDERS__MINILM__KIND=local
           ANY_RAG_EMBEDDERS__MINILM__MODEL=sentence-transformers/all-MiniLM-L6-v2
           ANY_RAG_ACCESS__ADMINS=dream ANY_RAG_LOCAL__PRINCIPAL__GROUPS=dream;
           R="mise exec github:szymonrychu/any-rag@0.9.0 -- any-rag"; $R models pull;
-          $R collections create workbench --embedder minilm; $R ingest AGENTS.md 'docs/*.md'
-          'docs/**/*.md' 'code/*/*.md' 'code/*/docs/*.md' 'code/*/docs/**/*.md' --collection
+          $R collections create workbench --embedder minilm || true; $R ingest AGENTS.md
+          'docs/*.md' 'docs/dreaming/*.md' 'docs/future/*.md' 'docs/retros/*.md' 'code/*/AGENTS.md' 'code/*/ROADMAP.md' --collection
           workbench`. Subagents may search collection workbench with the any-rag MCP for
           evidence. Poor results (fragments, misses) are any-rag product findings: a mind map
           node or an improve-* spec.
 
 Only the `dream-agents` schedule also attaches the any-rag MCP (stdio, same env as insertion 7,
-index in /tmp, no file in the repo); its schedule body adds to `session_overrides`:
+index persisted in the gitignored .cache/ of the workdir volume, so nightly ingest embeds only changed documents); its schedule body adds to `session_overrides`:
 
     "mcp_servers": {"any-rag": {"type": "stdio", "command": "mise",
       "args": ["exec", "github:szymonrychu/any-rag@0.9.0", "--", "any-rag", "mcp"],
-      "env": {"ANY_RAG_DATABASE__URL": "file:/tmp/any-rag.db",
+      "env": {"ANY_RAG_DATABASE__URL": "file:/workdir/workdir/.cache/any-rag/dream.db",
               "ANY_RAG_EMBEDDERS__MINILM__KIND": "local",
               "ANY_RAG_EMBEDDERS__MINILM__MODEL": "sentence-transformers/all-MiniLM-L6-v2",
               "ANY_RAG_ACCESS__ADMINS": "dream",
               "ANY_RAG_LOCAL__PRINCIPAL__GROUPS": "dream"}}}
 
 Sizes: the base prompt is 9533 characters (the Checks command); rendered with
-PROJECT_SLUG=infrastructure and insertions 1-6 13202, with 1-7 13958, below 16384.
+PROJECT_SLUG=infrastructure and insertions 1-6 13202, with 1-7 14054, below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks
