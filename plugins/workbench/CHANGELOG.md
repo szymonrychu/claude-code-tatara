@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.5.1 - 2026-12-12
+
+### Fixes
+
+- workbench: subagent briefs end at PR open, leader watches CI (S-326) (8a7cb1d)
+
+### Other
+
+- chore: bump kagent-claude-code to v0.1.0 (750db9f) (54ca05c)
+- chore: bump agents-webhook to v0.8.0 and agents-helmfile (S-318 raw webhooks) (379f1f9)
+- test: workbench: catch "wait until green" phrasing in brief guard (S-326) (0c279fc)
+
 ## v5.5.0 - 2026-12-09
 
 ### Features
