@@ -137,6 +137,7 @@ Origins are on GitHub: changes land through pull requests (PRs), via `gh`.
   messages or any other content (see "Housekeeping rules"). Plain hyphens and straight
   quotes. No preamble.
 - Before working in a component, read its `AGENTS.md`, `MEMORY.md` and `ROADMAP.md`.
+- Code navigation (callers, callees, impact, affected tests): use the codegraph MCP tools; index a component on demand with `codegraph init --yes` in `code/<component>` (its `.codegraph/` is self-gitignored) and pass that path as `projectPath`; never run `codegraph install`.
 - Update `MEMORY.md` on every non-obvious decision, with the date and the why.
 - `ROADMAP.md` is human-owned requirements; ask the user rather than inventing entries.
 - Context is freed by auto-compaction. Hand off (`handoff` skill, `orchestrator_handoff_submit`) only as the leader of a hive with more than one live agent under context pressure, or when your pod is rotated.
