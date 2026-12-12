@@ -125,7 +125,7 @@ KUBECTL_BULK_REASON = (
     "named namespaced resource, or run this one yourself. An exact-command Go "
     "approval allows it: file orchestrator_approval_ask whose subject is this exact "
     "single command line (no pipes, no &&), then rerun it. After a plugin upgrade, "
-    "restart the session (handoff) before the new guard loads."
+    "restart the session before the new guard loads."
 )
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
@@ -368,15 +368,20 @@ _PATH = r"[A-Za-z0-9_./~-]+"
 _TOKEN = r"[A-Za-z0-9_./:@%=-]+"
 _INERT_QUOTED = r"""'[^']*'|"[^"$`\\]*\""""
 _HEREDOC_OP = rf"<<(?P<tabs>-?) *(?P<q>['\"]?)(?P<word>{_WORD})(?P=q)"
-_TO_FILE = rf"(?: +>>? *{_PATH})?"
-# echo, printf or cat of plain or inert quoted words, optionally into a file or tee.
+# A redirect or tee target: a plain path, or one in single quotes.
+_TARGET = rf"(?:{_PATH}|'{_PATH}')"
+_TO_FILE = rf"(?: +>>? *{_TARGET})?"
+# echo, printf (no options: -v assigns and evaluates subscripts) or cat of plain or inert
+# quoted words, optionally into a file or tee.
 _PRINT = re.compile(
-    rf" *(?:echo|printf|cat)(?: +(?:{_TOKEN}|{_INERT_QUOTED}))+"
-    rf"(?: +>>? *{_PATH}| *\| *tee(?: +-a)?(?: +{_PATH})*)? *"
+    rf" *(?:echo|printf(?! +['\"]?-)|cat)(?: +(?:{_TOKEN}|{_INERT_QUOTED}))+"
+    rf"(?:{_TO_FILE}| *\| *tee(?: +-a)?(?: +{_TARGET})*) *"
 )
-# A heredoc fed to cat, tee or a git commit/tag message on stdin.
+# A heredoc fed to cat, tee or a git commit/tag message on stdin, optionally after
+# `cd PATH && ` and `mkdir -p PATH... && `.
 _DATA_OPENER = re.compile(
-    rf" *(?:cat|tee(?: +-a)?(?: +{_PATH})+|git +(?:commit|tag)(?: +-[a-zA-Z]+)* +-F +-)"
+    rf" *(?:cd +{_PATH} *&& *)?(?:mkdir +-p(?: +{_PATH})+ *&& *)?"
+    rf"(?:cat|tee(?: +-a)?(?: +{_TARGET})+|git +(?:commit|tag)(?: +-[a-zA-Z]+)* +-F +-)"
     rf"{_TO_FILE} +{_HEREDOC_OP}{_TO_FILE} *"
 )
 # A `"$(cat <<EOF` message argument of git commit/tag, gh pr/issue/release, glab mr/issue/release.
@@ -407,6 +412,9 @@ def _heredoc_text(cmd: str) -> tuple[str, list[str]]:
     if end is None:
         return cmd, []
     body, after = lines[:end], lines[end + 1 :]
+    # Bash may end the body at a line that only starts with the word (`EOF)` in $( ).
+    if any(line.lstrip(strip).startswith(m["word"]) for line in body):
+        return cmd, []
     # Unquoted, a trailing backslash joins lines, so bash may end the body earlier.
     if not m["q"] and any(line.endswith("\\") for line in body):
         return cmd, []

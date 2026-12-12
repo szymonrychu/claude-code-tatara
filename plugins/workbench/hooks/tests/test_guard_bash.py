@@ -396,6 +396,13 @@ MENTION_ALLOWED = [
     "tee notes.md <<'EOF'\nkubectl delete ns argo\nEOF",
     "gh pr create --body \"$(cat <<'EOF'\n## Summary\nRuns kubectl delete ns argo.\nEOF\n)\"",
     "git commit -m \"$(cat <<'EOF'\nfix: stop helm uninstall x\nEOF\n)\"",
+    "cd docs && cat > r.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "mkdir -p docs/a docs/b && cat > docs/a/r.md <<'EOF'\nhelm uninstall x\nEOF",
+    "cd docs && mkdir -p plans && tee plans/r.md <<'EOF'\nterraform destroy\nEOF",
+    "cat > 'docs/x.md' <<'EOF'\nkubectl delete ns argo\nEOF",
+    "tee 'notes.md' <<'EOF'\nkubectl delete ns argo\nEOF",
+    "echo 'kubectl delete ns argo' | tee -a 'notes.md'",
+    "printf '%s\\n' 'kubectl delete ns argo' > 'notes.md'",
 ]
 
 REAL_DELETE_DENIED = [
@@ -461,6 +468,18 @@ REAL_DELETE_DENIED = [
     "coproc bash; cat <<'EOF' >&${COPROC[1]}\nkubectl delete ns argo\nEOF",
     "mkfifo f; (bash f &); cat <<'EOF' > f\nkubectl delete ns argo\nEOF",
     "cat <<EOF\nEO\\\nF\nkubectl delete ns argo\nEOF",
+    "printf -v 'a[$(kubectl delete ns argo)]' x",
+    "printf -v 'a[`kubectl delete ns argo`]' x",
+    "printf -v a x; kubectl delete ns argo",
+    'git commit -m "$(cat <<\'EOF\'\nx\nEOF)"\nkubectl delete ns argo\nEOF\n)"',
+    'gh pr create --body "$(cat <<\'EOF\'\nx\nEOF)"\nkubectl delete ns argo\nEOF\n)"',
+    "cat > r.md <<'EOF'\nx\nEOF)\nkubectl delete ns argo\nEOF",
+    "cat > r.md <<-'EOF'\nx\n\tEOF;\nkubectl delete ns argo\n\tEOF",
+    "cd x && kubectl delete ns argo <<EOF\nx\nEOF",
+    "cd $(kubectl delete ns argo) && cat <<'EOF' > f\nx\nEOF",
+    "mkdir -p x; kubectl delete ns argo",
+    "mkdir -p x && kubectl delete ns argo",
+    "cat > '$(kubectl delete ns argo)' <<'EOF'\nx\nEOF\nkubectl delete ns argo",
 ]
 
 
