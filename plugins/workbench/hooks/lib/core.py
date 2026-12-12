@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from .apply_patch import PATCH_KEYS, patch_added_lines
 
@@ -114,10 +114,11 @@ def from_claude_payload(payload: Any, event: str, default_kind: str = "other") -
 # `foo && terraform destroy` is caught the same as a bare `terraform destroy`.
 # Policy sources: the plugin's own rules/terraform.md and rules/sops.md.
 
-# Split a compound command into the individual commands it will run.
-# Separators inside quotes do not split; when quotes do not balance the split
-# falls back to naive, since over-splitting is the safe direction.
+# Split a compound command into the individual commands it will run (see _raw_segments).
 SEPARATORS = re.compile(r"(?:\|\||&&|;|\||\n)")
+_DQ = r'"(?:[^"\\]|\\.)*"'
+# A quoted string or an escaped character.
+_QUOTED_TEXT = re.compile(rf"'[^']*'|{_DQ}|\\.", re.S)
 
 # (pattern, reason). Patterns are matched against each stripped segment.
 KUBECTL_BULK_REASON = (
@@ -280,9 +281,25 @@ _IDLE_NOOP_SEGMENT = re.compile(
 )
 
 
-def _split(cmd: str) -> tuple[list[str], str]:
-    """Split on SEPARATORS outside quotes; also return the quote left open at the end."""
+class _Split(NamedTuple):
+    parts: list[str]
+    seps: list[str]  # seps[k] is the separator after parts[k]
+    quote: str  # the quote left open at the end, "" when balanced
+
+    def part_at(self, pos: int) -> tuple[int, int]:
+        """(index, offset) of the part holding character pos."""
+        offset = 0
+        for k, sep in enumerate(self.seps):
+            if offset + len(self.parts[k]) >= pos:
+                return k, offset
+            offset += len(self.parts[k]) + len(sep)
+        return len(self.seps), offset
+
+
+def _split(cmd: str) -> _Split:
+    """Split on SEPARATORS outside quotes."""
     parts: list[str] = []
+    seps: list[str] = []
     start, quote, i = 0, "", 0
     while i < len(cmd):
         c = cmd[i]
@@ -296,36 +313,68 @@ def _split(cmd: str) -> tuple[list[str], str]:
             quote = c
         elif m := SEPARATORS.match(cmd, i):
             parts.append(cmd[start:i])
+            seps.append(m.group())
             i = start = m.end()
             continue
         i += 1
-    return [*parts, cmd[start:]], quote
+    return _Split([*parts, cmd[start:]], seps, quote)
+
+
+# Commands that only print or record their arguments and never run them.
+_RECORDERS = re.compile(
+    r"(?:echo|printf(?!.*\s-v\b)|cat|tee|git\s+(?:commit|tag)"
+    r"|gh\s+(?:pr|issue|release)|glab\s+(?:mr|issue|release))(?:\s|$)",
+    re.S,
+)
+# Pipe consumers that never run their input.
+_PIPE_SINKS = re.compile(r"(?:cat|tee|grep|head|tail|wc|sort)(?:\s|$)")
+
+
+def _recorder(split: _Split, k: int) -> bool:
+    """True when parts[k] is a recorder and every pipe after it ends in a sink."""
+    if not _RECORDERS.match(split.parts[k].strip()):
+        return False
+    while k < len(split.seps) and split.seps[k] == "|":
+        k += 1
+        if not _PIPE_SINKS.match(split.parts[k].strip()):
+            return False
+    return True
 
 
 def segments(cmd: str):
-    for _, seg in _raw_segments(cmd):
+    for _, seg, _ in _raw_segments(cmd):
         yield seg
 
 
+def _drop_prefixes(seg: str) -> str:
+    """Strip env assignments and prefixes so `FOO=1 sudo terraform destroy` matches `terraform`."""
+    while seg:
+        head = seg.split(None, 1)
+        if len(head) == 2 and (
+            re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", head[0])
+            or head[0] in ("sudo", "command", "nohup", "time", "env", "eval")
+        ):
+            seg = head[1].strip()
+        else:
+            break
+    return seg
+
+
 def _raw_segments(cmd: str):
-    """Yield (raw, seg): each top-level command as written, and with its prefixes dropped."""
+    """Yield (raw, seg, recorder): each command as written, with its prefixes dropped.
+
+    Separators inside quotes split only where they cannot run: in the arguments of a
+    recorder whose output reaches no executor. Elsewhere the split is naive, since
+    over-splitting is the safe direction.
+    """
     text = _COMMENT.sub(lambda m: m.group(1) or "", cmd)
-    parts, open_quote = _split(text)
-    for raw in SEPARATORS.split(text) if open_quote else parts:
-        seg = raw.strip()
-        # strip leading env assignments and common prefixes so `FOO=1 sudo
-        # terraform destroy` still matches the `terraform` rule
-        while seg:
-            head = seg.split(None, 1)
-            if len(head) == 2 and (
-                re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", head[0])
-                or head[0] in ("sudo", "command", "nohup", "time", "env", "eval")
-            ):
-                seg = head[1].strip()
-            else:
-                break
-        if seg:
-            yield raw, seg
+    split = _split(text)
+    whole = not split.quote and ">(" not in text
+    for k, part in enumerate(split.parts):
+        recorder = whole and _recorder(split, k)
+        for raw in [part] if recorder else SEPARATORS.split(part):
+            if seg := _drop_prefixes(raw.strip()):
+                yield raw, seg, recorder
 
 
 def is_idle_noop(cmd: str) -> bool:
@@ -346,7 +395,7 @@ _GIT_GLOBALS = re.compile(
     + r"|--(?:no-pager|paginate|bare|no-replace-objects|literal-pathspecs)|-[pP]))+\s+"
 )
 _TF_CHDIR = re.compile(r"^terraform\s+-chdir(?:=|\s+)" + _ARG + r"\s+")
-_QUOTED = r"""("(?:[^"\\]|\\.)*"|'[^']*')"""
+_QUOTED = rf"({_DQ}|'[^']*')"
 _SHELL_C = re.compile(
     r"(?:^|[\s;&|(])(?:ba|z|da|k)?sh\s+(?:-\w+\s+)*?-\w*c\s+"
     + _QUOTED
@@ -391,31 +440,89 @@ def _wrapped(cmd: str):
         yield inner.replace('\\"', '"') if quoted[0] == '"' else inner
 
 
-# A heredoc fed to a shell (`bash <<EOF`, `cat <<EOF | sh`, `ssh host <<EOF`) runs its body.
-_SHELL_FED = re.compile(r"(?:^|[\s;&|(/])(?:ba|z|da|k|s)?sh(?![\w.-])")
 # cat, echo, printf and tee only print their arguments: a single-quoted one never runs.
 _DATA_SINKS = {"cat", "echo", "printf", "tee"}
-_SINGLE_QUOTED_ARG = re.compile(r"""(\\.|"(?:[^"\\]|\\.)*")|'[^']*'""", re.S)
+_SINGLE_QUOTED_ARG = re.compile(rf"""(\\.|{_DQ})|'[^']*'""", re.S)
+_COMPOUND = re.compile(r"(?<![\w-])(?:do|then|else|elif)(?![\w-])")
+# `$(cat <<EOF ... EOF)` as one argument; the terminator line is checked in _message_heredocs.
+_SUBST_HEREDOC = re.compile(
+    r"\$\(\s*cat\s+<<(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2[ \t]*\n(.*?)\n(\t*)\3\n\s*\)",
+    re.S,
+)
+# Commands whose `$(cat <<EOF)` argument is a message: a PR, MR or commit body.
+_MESSAGE_COMMAND = re.compile(
+    r"(?:git\s+(?:commit|tag)|gh\s+(?:pr|issue|release)|glab\s+(?:mr|issue|release))\s"
+)
+
+
+def _top_level(prefix: str) -> bool:
+    """True when prefix leaves no quote, group, substitution, block or continuation open."""
+    text = _COMMENT.sub(lambda m: m.group(1) or "", prefix)
+    if _split(text).quote or text.rstrip(" \t").endswith("\\"):
+        return False
+    bare = _QUOTED_TEXT.sub("", text)
+    return (
+        bare.count("(") == bare.count(")")
+        and bare.count("{") == bare.count("}")
+        and "`" not in bare
+        and not _COMPOUND.search(bare)
+    )
+
+
+def _is_data_heredoc(before: str, line: str, start: int) -> bool:
+    """True when the heredoc at line[start] feeds a top-level recorder not piped onward."""
+    split = _split(line)
+    k, offset = split.part_at(start)
+    return (
+        _top_level(before + "\n" + line[:offset])
+        and _recorder(split, k)
+        and (k == len(split.seps) or split.seps[k] != "|")
+    )
+
+
+def _message_heredocs(cmd: str) -> tuple[str, list[Heredoc]]:
+    """Replace each `$(cat <<EOF ... EOF)` message argument of git, gh and glab with a word."""
+    found = list(_SUBST_HEREDOC.finditer(cmd))
+    marks = iter(range(len(found)))
+    marked = _SUBST_HEREDOC.sub(lambda _: f"__heredoc{next(marks)}__", cmd)
+    split = _split(marked)
+    text, bodies = marked, []
+    for n, m in enumerate(found):
+        mark = f"__heredoc{n}__"
+        k, offset = split.part_at(marked.index(mark))
+        message = (
+            not (m.group(5) and not m.group(1))
+            and _MESSAGE_COMMAND.match(split.parts[k].strip())
+            and _top_level(marked[:offset])
+        )
+        text = text.replace(mark, "MESSAGE" if message else m.group(0))
+        if message:
+            bodies.append(Heredoc(m.group(4), bool(m.group(2))))
+    return text, bodies
 
 
 def guard_segments(cmd: str, depth: int = 0):
     """Yield (original, normalized) segments of the executed text.
 
-    Heredoc bodies are data unless a shell reads them; an unquoted body still
-    runs its substitutions. Recurses into wrappers and substitutions.
+    At the top level a heredoc body is dropped only when it is provably data: fed to a
+    top-level recorder (cat, tee, git commit, gh pr) whose output is not piped on, or a
+    `$(cat <<EOF)` message argument of git, gh or glab. An unquoted dropped body still
+    runs its substitutions. Every other body stays command text. Recurses into
+    wrappers and substitutions.
     """
     if depth > _MAX_DEPTH:
         return
-    text, bodies = _heredocs(cmd)
-    for opener, body, quoted in bodies:
-        if _SHELL_FED.search(opener):
-            yield from guard_segments(body, depth + 1)
-        elif not quoted:
-            for inner in _substitutions(body):
-                yield from guard_segments(inner, depth + 1)
-    for raw, seg in _raw_segments(text):
+    text, bodies = cmd, []
+    if not depth and ">(" not in cmd:
+        text, bodies = _message_heredocs(cmd)
+        text, data = _heredocs(text, _is_data_heredoc)
+        bodies += data
+    for body in bodies:
+        for inner in [] if body.quoted else _substitutions(body.text):
+            yield from guard_segments(inner, depth + 1)
+    for raw, seg, recorder in _raw_segments(text):
         scan = raw
-        if seg.split(None, 1)[0].rsplit("/", 1)[-1] in _DATA_SINKS:
+        if recorder and raw.split(None, 1)[0] in _DATA_SINKS:
             scan = _SINGLE_QUOTED_ARG.sub(lambda m: m.group(1) or "", raw)
         for inner in (*_wrapped(scan), *_substitutions(scan)):
             yield from guard_segments(inner, depth + 1)
@@ -479,49 +586,56 @@ _PASS_THROUGH = {"cat", "less", "more", "tee"}
 _NOT_TEXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".pdf", ".ipynb"}
 _SNIFF_BYTES = 4096
 _HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
-_COMMENT = re.compile(r"""('[^']*'|"(?:\\.|[^"\\])*"|\\.)|(?<![^\s();<>|&])#[^\n]*""", re.S)
+_COMMENT = re.compile(rf"({_QUOTED_TEXT.pattern})|(?<![^\s();<>|&])#[^\n]*", re.S)
 
 
-def _heredocs(command: str) -> tuple[str, list[tuple[str, str, bool]]]:
-    """Split heredoc bodies out of command: (text without them, [(opener, body, quoted)]).
+class Heredoc(NamedTuple):
+    text: str
+    quoted: bool  # a quoted delimiter: the body runs no substitutions
 
-    A `<<` inside quotes is not a heredoc, and an unterminated one keeps its lines.
+
+def _terminator(lines: list[str], i: int, m: re.Match[str]) -> int | None:
+    word, tabs = m.group(3), bool(m.group(1))
+    return next(
+        (j for j in range(i, len(lines)) if (lines[j].lstrip("\t") if tabs else lines[j]) == word),
+        None,
+    )
+
+
+def _heredocs(
+    command: str, is_data: Callable[[str, str, int], bool] = lambda *_: True
+) -> tuple[str, list[Heredoc]]:
+    """Split heredoc bodies out of command: (text without them, the dropped bodies).
+
+    A body is dropped when is_data(text before the opener line, opener line, offset of
+    `<<`) holds, else kept as text. A `<<` inside quotes is not a heredoc, and an
+    unterminated one keeps its lines.
     """
     lines = command.split("\n")
     kept: list[str] = []
-    bodies: list[tuple[str, str, bool]] = []
+    bodies: list[Heredoc] = []
     i = 0
     while i < len(lines):
         line = lines[i]
         kept.append(line)
         i += 1
         for m in _HEREDOC.finditer(line):
-            if _split(line[: m.start()])[1]:
+            if _split(line[: m.start()]).quote:
                 continue
-            word, tabs = m.group(3), bool(m.group(1))
-            end = next(
-                (
-                    j
-                    for j in range(i, len(lines))
-                    if (lines[j].lstrip("\t") if tabs else lines[j]) == word
-                ),
-                None,
-            )
+            end = _terminator(lines, i, m)
             if end is None:
                 break
-            bodies.append((line, "\n".join(lines[i:end]), bool(m.group(2))))
+            if is_data("\n".join(kept[:-1]), line, m.start()):
+                bodies.append(Heredoc("\n".join(lines[i:end]), bool(m.group(2))))
+            else:
+                kept.extend(lines[i : end + 1])
             i = end + 1
     return "\n".join(kept), bodies
 
 
-def _strip_heredocs(command: str) -> str:
-    """Drop heredoc bodies (data, not commands) up to their terminator line."""
-    return _heredocs(command)[0]
-
-
 def _tokens(command: str) -> list[str]:
     """Shell-ish tokens: words with quotes removed, operators (newline included) as tokens."""
-    text = _COMMENT.sub(lambda m: m.group(1) or "", _strip_heredocs(command))
+    text = _COMMENT.sub(lambda m: m.group(1) or "", _heredocs(command)[0])
     lexer = shlex.shlex(text, posix=True, punctuation_chars=_OPERATOR_CHARS)
     lexer.commenters = ""
     lexer.whitespace = " \t\r"

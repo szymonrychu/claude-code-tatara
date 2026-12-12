@@ -392,6 +392,10 @@ MENTION_ALLOWED = [
     "printf '%s\\n' \"a\nhelm uninstall x\"",
     "echo 'done && terraform destroy' | tee -a notes.md",
     "cat 'x | kubectl delete ns argo'",
+    "cat > report.md <<'EOF'\nThen kubectl delete ns argo.\nEOF",
+    "tee notes.md <<'EOF'\nkubectl delete ns argo\nEOF",
+    "gh pr create --body \"$(cat <<'EOF'\n## Summary\nRuns kubectl delete ns argo.\nEOF\n)\"",
+    "git commit -m \"$(cat <<'EOF'\nfix: stop helm uninstall x\nEOF\n)\"",
 ]
 
 REAL_DELETE_DENIED = [
@@ -412,6 +416,28 @@ REAL_DELETE_DENIED = [
     'echo "<<X"\nkubectl delete ns argo\nX',
     "# don't\nkubectl delete ns argo",
     "echo 'it' && terraform destroy",
+    "bash -c \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    "sh -c \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    "eval \"$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n)\"",
+    'eval "$(cat <<EOF\nkubectl delete ns argo\nEOF\n)"',
+    "bash -c \"$(cat <<'EOF'\nterraform destroy\nEOF\n)\"",
+    "x=$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n); $x",
+    "x=$(cat <<'EOF'\nkubectl delete ns argo\nEOF\n); eval \"$x\"",
+    "source /dev/stdin <<'EOF'\nkubectl delete ns argo\nEOF",
+    ". /dev/stdin <<'EOF'\nkubectl delete ns argo\nEOF",
+    "(cat <<'EOF'\nkubectl delete ns argo\nEOF\n) | bash",
+    "{ cat <<'EOF'\nkubectl delete ns argo\nEOF\n} | bash",
+    "cat <<'EOF' | ash\nkubectl delete ns argo\nEOF",
+    "cat <<'EOF' | fish\nkubectl delete ns argo\nEOF",
+    "tee >(bash) <<'EOF'\nkubectl delete ns argo\nEOF",
+    "if true; then\ncat <<'EOF'\nkubectl delete ns argo\nEOF\nfi | bash",
+    'eval echo "x; kubectl delete ns argo"',
+    "eval echo '$(kubectl delete ns argo)'",
+    'echo "x; kubectl delete ns argo" | bash',
+    "echo '$(kubectl delete ns argo)' | sh",
+    'echo "x; kubectl delete ns argo" | tee /dev/null | bash',
+    'ssh host "x; kubectl delete ns argo"',
+    "printf -v c 'x; kubectl delete ns argo'; eval \"$c\"",
 ]
 
 
