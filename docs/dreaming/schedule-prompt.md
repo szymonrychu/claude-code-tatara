@@ -185,8 +185,8 @@ Do these yourself, in P only:
 
 Only the schedules `dream-agents` and `dream-infrastructure` carry step 3b (rule of the owner,
 2026-11-30). Every other `dream-<project-slug>` schedule uses the base prompt above unchanged; do
-not add the insertions below to it. For a schedule that carries 3b, apply all six insertions to the
-base prompt, in the text with PROJECT_SLUG replaced by the slug (anchors are quoted from the base
+not add the insertions below to it. For a schedule that carries 3b, apply insertions 1-6 to the
+base prompt (dream-agents also 7), in the text with PROJECT_SLUG replaced by the slug (anchors are quoted from the base
 prompt; indented blocks are the exact text, line breaks free):
 
 1. Role line (Role section): replace "Your target: analyze, optimize, clean up, then self_close."
@@ -199,8 +199,8 @@ prompt; indented blocks are the exact text, line breaks free):
    self_close at once and do nothing else." with:
 
        When no room and no unbound material has anything new, skip steps 2-3 (keeping only the
-       improvement candidates reader) and 4's room specs, but still do step 3b (improvement
-       specs) unless an open improvement spec from an earlier run is still unanswered, then step 4
+       improvement candidates reader) and 4's room specs, but still do step 3a and step 3b
+       (with an earlier improvement spec still unanswered, only measured product specs), then step 4
        for the dated `dreaming-PROJECT_SLUG-<YYYY-MM-DD>` spec only (no room specs); then call
        self_close.
 
@@ -211,9 +211,23 @@ prompt; indented blocks are the exact text, line breaks free):
          (research and knowledge maps, all nodes recorded in this and past runs and by research
          sessions), list the improvements with the highest value for effort that are not yet done,
          not already covered by an open spec or task, and not rejected earlier. For each: the map
-         node ids, the value, effort and risk as recorded in the nodes, and the component.
+         node ids, the value, effort and risk as recorded in the nodes, and the component. Also
+         list the open deferred nodes (mindmap_search q "Deferred:" mode lexical status seed, per
+         project of P) and check each "Reopen when" growth area against current evidence; a met
+         condition makes the node a candidate.
 
-4. Section 3b: insert between "## 3. Apply" (its whole list) and "## 4. Record":
+4. Sections 3a and 3b: insert between "## 3. Apply" (its whole list) and "## 4. Record":
+
+       ## 3a. Product evals
+
+       For each component under code/ whose mise tasks include `eval` (today only any-rag: `mise
+       run eval -- --compare docs/eval/baseline.json`, a few minutes, local model, no keys), run
+       it on the tip of its default branch in a fresh clone (`git clone --depth 1 <the component's origin
+       URL> /tmp/eval-<component>`, run the eval there), never the shared checkout.
+       Record the numbers in research.md of the dated `dreaming-PROJECT_SLUG-<YYYY-MM-DD>` spec and
+       on the component's mind map node. A significant regression (the paired bootstrap CI
+       excludes 0) or a measured gain from a candidate goes to 3b as a draft improve-* spec with the
+       before and after numbers.
 
        ## 3b. Improvement specs (owner rule, 2026-11-30)
 
@@ -222,12 +236,13 @@ prompt; indented blocks are the exact text, line breaks free):
 
        - First spec_list and task_list in P: skip any candidate already covered by a spec or task
          (open, approved, done or rejected). If an improvement spec from an earlier dream run is
-         still unanswered, file at most one new spec this run.
+         still unanswered, file at most one new spec this run; measured product specs (with
+         before and after numbers) are exempt from this limit and from the 1-2 pick cap.
        - Pick the 1-2 candidates with the best value for effort and risk. Prefer few strong specs
          over many weak ones; file none when no candidate is strong enough, and say why in plan.md
          of the dated dreaming spec (section 4 creates it; this outcome counts as an item of the
          unbound material, so a 3b run always has that spec).
-       - Per pick: one spec_push (name `improve-<short-slug>`, title, labels dreaming,
+       - Per pick: one draft spec_push (name `improve-<short-slug>`, title, labels dreaming,
          improvement); plan.md holds the problem, the proposal, the component and where it plugs
          in, value, effort, risk and acceptance criteria, plus the steps as a ```mermaid block
          (the gate refuses a spec without research.md and plan.md with mermaid); request.md only
@@ -236,6 +251,7 @@ prompt; indented blocks are the exact text, line breaks free):
        - Split each spec into its implementation tasks (task_create with the spec, project P,
          labels dreaming, improvement, one task per reviewable step, each with scope and
          acceptance criteria), linked to the spec and to the map nodes (mindmap_link).
+       - An idea this run itself defers is recorded as a "Deferred: " node (AGENTS.md ground rule 3).
        - The spec gate applies: no implementation starts until the owner approves the spec or
          answers all its questions. You never implement anything yourself.
 
@@ -251,9 +267,33 @@ prompt; indented blocks are the exact text, line breaks free):
 
        - Never archive an improvement spec still waiting for the owner.
 
-Sizes: the base prompt is 9485 characters (wc -c of the text strictly between the two `---` lines,
-blank lines included); with all six insertions 12285 (measured with wc -c,
-PROJECT_SLUG=infrastructure), below 16384.
+7. dream-agents only, step 1 (Preflight): add after item 4:
+
+       5. any-rag index: in the workbench checkout run in the background
+          `mkdir -p /workdir/workdir/.cache/any-rag; export ANY_RAG_DATABASE__URL=file:/workdir/workdir/.cache/any-rag/dream.db
+          ANY_RAG_EMBEDDERS__MINILM__KIND=local
+          ANY_RAG_EMBEDDERS__MINILM__MODEL=sentence-transformers/all-MiniLM-L6-v2
+          ANY_RAG_ACCESS__ADMINS=dream ANY_RAG_LOCAL__PRINCIPAL__GROUPS=dream;
+          R="mise exec github:szymonrychu/any-rag@0.9.0 -- any-rag"; $R models pull;
+          $R collections create workbench --embedder minilm || true; $R ingest AGENTS.md
+          'docs/*.md' 'docs/dreaming/*.md' 'docs/future/*.md' 'docs/retros/*.md' 'code/*/AGENTS.md' 'code/*/ROADMAP.md' --collection
+          workbench`. Subagents may search collection workbench with the any-rag MCP for
+          evidence. Poor results (fragments, misses) are any-rag product findings: a mind map
+          node or an improve-* spec.
+
+Only the `dream-agents` schedule also attaches the any-rag MCP (stdio, same env as insertion 7,
+index persisted in the gitignored .cache/ of the workdir volume, so nightly ingest embeds only changed documents); its schedule body adds to `session_overrides`:
+
+    "mcp_servers": {"any-rag": {"type": "stdio", "command": "mise",
+      "args": ["exec", "github:szymonrychu/any-rag@0.9.0", "--", "any-rag", "mcp"],
+      "env": {"ANY_RAG_DATABASE__URL": "file:/workdir/workdir/.cache/any-rag/dream.db",
+              "ANY_RAG_EMBEDDERS__MINILM__KIND": "local",
+              "ANY_RAG_EMBEDDERS__MINILM__MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+              "ANY_RAG_ACCESS__ADMINS": "dream",
+              "ANY_RAG_LOCAL__PRINCIPAL__GROUPS": "dream"}}}
+
+Sizes: the base prompt is 9533 characters (the Checks command); rendered with
+PROJECT_SLUG=infrastructure and insertions 1-6 13424, with 1-7 14284, below 16384.
 Re-check with `wc -c` after any edit and with `schedule(action=preview)`.
 
 ## Checks

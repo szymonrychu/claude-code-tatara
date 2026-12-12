@@ -59,3 +59,6 @@ docs/handoffs/
 
 # per-improvement workbench state (superpowers-flow rule)
 docs/plans/
+
+# local caches (any-rag dream index)
+.cache/
