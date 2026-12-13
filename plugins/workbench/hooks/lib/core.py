@@ -133,7 +133,7 @@ KUBECTL_SECRET_READ_REASON = (
     "See rules/secrets-model.md."
 )
 _KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?(?:\S*/)?kubectl\b"
-_SECRET_RES = r"secrets?(?![\w.-])"
+_SECRET_RES = r"secrets?(?![\w-])"
 _SECRET_RESOURCE = re.compile(r"secrets?(?:\.[\w.-]*)?(?:/.*)?$")
 _VALUE_FLAGS = frozenset(
     "-n --namespace --context --cluster --user --kubeconfig -l --selector --field-selector "
@@ -178,6 +178,8 @@ class _KubectlSecretGet:
         rtype = self._resource_type(args)
         if not any(_SECRET_RESOURCE.match(p) for p in rtype.split(",")):
             return False
+        if any(t == "--template" or t.startswith("--template=") for t in args):
+            return True
         fmt = self._output_format(args)
         if fmt.startswith("custom-columns="):
             return ".data" in fmt or ".stringData" in fmt
