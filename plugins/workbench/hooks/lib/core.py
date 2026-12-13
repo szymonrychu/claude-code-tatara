@@ -132,8 +132,41 @@ KUBECTL_SECRET_READ_REASON = (
     "only: `kubectl get secrets -o name` or `-o custom-columns=NAME:.metadata.name`. "
     "See rules/secrets-model.md."
 )
-_KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?kubectl\b"
+_KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?(?:\S*/)?kubectl\b"
 _SECRET_RES = r"secrets?(?![\w.-])"
+_SECRET_RESOURCE = re.compile(r"secrets?(?:\.[\w.-]*)?(?:/.*)?$")
+_VALUE_FORMATS = ("yaml", "json", "go-template", "template", "custom-columns-file")
+
+
+class _KubectlSecretGet:
+    """Matches one segment that prints Secret values with `kubectl get`."""
+
+    @staticmethod
+    def _output_format(args: list[str]) -> str:
+        for i, tok in enumerate(args):
+            if tok in ("-o", "--output") and i + 1 < len(args):
+                return args[i + 1]
+            if tok.startswith("--output="):
+                return tok[len("--output=") :]
+            if tok.startswith("-o") and not tok.startswith("--"):
+                return tok[2:].lstrip("=")
+        return ""
+
+    def search(self, seg: str) -> bool:
+        toks = seg.replace('"', "").replace("'", "").split()
+        kube = next((i for i, t in enumerate(toks) if t.rsplit("/", 1)[-1] == "kubectl"), None)
+        if kube is None or "get" not in toks[kube:]:
+            return False
+        args = toks[toks.index("get", kube) + 1 :]
+        resources = [t for i, t in enumerate(args) if not t.startswith("-") and args[i - 1] != "-n"]
+        if not any(_SECRET_RESOURCE.match(p) for t in resources for p in t.split(",")):
+            return False
+        fmt = self._output_format(args)
+        if fmt.startswith("custom-columns="):
+            return ".data" in fmt or ".stringData" in fmt
+        return fmt.startswith(_VALUE_FORMATS) or fmt.startswith("jsonpath")
+
+
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
 
@@ -254,20 +287,14 @@ RULES = [
         "rm -rf on a root-ish path is blocked.",
     ),
     # --- kubernetes secret values ---------------------------------------
-    (
-        _KUBECTL
-        + r"(?:\s+\S+)*?\s+get\s+(?:\S+\s+)*?"
-        + _SECRET_RES
-        + r".*\s(?:-o|--output)(?:=|\s*)(?:yaml|json|jsonpath|go-template)",
-        KUBECTL_SECRET_READ_REASON,
-    ),
+    (_KubectlSecretGet(), KUBECTL_SECRET_READ_REASON),
     (
         _KUBECTL + r"(?:\s+\S+)*?\s+describe\s+(?:\S+\s+)*?" + _SECRET_RES,
         KUBECTL_SECRET_READ_REASON,
     ),
 ]
 
-COMPILED = [(re.compile(p), r) for p, r in RULES]
+COMPILED = [(re.compile(p) if isinstance(p, str) else p, r) for p, r in RULES]
 
 # --- idle no-op / polling loops ------------------------------------------
 #
