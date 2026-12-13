@@ -24,7 +24,7 @@ Skip when:
 1. Get the brief path: `bash ${CLAUDE_PLUGIN_ROOT}/skills/start-research/scripts/doc_path.sh research "<topic>-code-internal"`.
 2. Dispatch ONE `reuse-hunter` agent. Model: `sonnet`; `opus` when more than
    two repos are in scope. Set the model explicitly. Pass it the task, the repos
-   in scope, and the plan items or the design doc path.
+   in scope, and the plan items or the design doc path. Tell it: Research and read-only subagents never run `kubectl get secret` with -o yaml, json, jsonpath or go-template, `kubectl describe secret`, or env/printenv dumps. List secret names only (`-o name` or `custom-columns=NAME:.metadata.name`). A printed value is a leak: rotate it and say so on the task.
 3. Write its answer to the brief path and return the path plus the Plan inputs.
 4. Its `reuse` list is the shared-parts map (part -> exists-at / needed-by /
    proposed owner) that the design and the plan consume. Pass it on unedited.

@@ -127,6 +127,16 @@ GUARD_BASH_CASES = [
         ["rm -rf /", "rm -rf ~", "rm -rf ~/", "rm -r /"],
         ["rm -rf ./build", "rm -rf build/tmp", "rm -f stale.lock"],
     ),
+    (
+        11,  # kubectl get secret with value output
+        ["kubectl get secret foo -o yaml", "kubectl -n ns get secrets -ojson"],
+        ["kubectl get secrets", "kubectl get secrets -o name"],
+    ),
+    (
+        12,  # kubectl describe secret
+        ["kubectl describe secret foo", "mise exec -- kubectl describe secrets"],
+        ["kubectl describe pod foo"],
+    ),
 ]
 
 

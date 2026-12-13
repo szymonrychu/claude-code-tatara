@@ -127,6 +127,13 @@ KUBECTL_BULK_REASON = (
     "single command line (no pipes, no &&), then rerun it. After a plugin upgrade, "
     "restart the session before the new guard loads."
 )
+KUBECTL_SECRET_READ_REASON = (
+    "Printing Kubernetes Secret values is blocked (a printed value is a leak). List names "
+    "only: `kubectl get secrets -o name` or `-o custom-columns=NAME:.metadata.name`. "
+    "See rules/secrets-model.md."
+)
+_KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?kubectl\b"
+_SECRET_RES = r"secrets?(?![\w.-])"
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
 
@@ -245,6 +252,18 @@ RULES = [
     (
         r"^(sudo\s+)?rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+)?.*(/|~)\s*$",
         "rm -rf on a root-ish path is blocked.",
+    ),
+    # --- kubernetes secret values ---------------------------------------
+    (
+        _KUBECTL
+        + r"(?:\s+\S+)*?\s+get\s+(?:\S+\s+)*?"
+        + _SECRET_RES
+        + r".*\s(?:-o|--output)(?:=|\s*)(?:yaml|json|jsonpath|go-template)",
+        KUBECTL_SECRET_READ_REASON,
+    ),
+    (
+        _KUBECTL + r"(?:\s+\S+)*?\s+describe\s+(?:\S+\s+)*?" + _SECRET_RES,
+        KUBECTL_SECRET_READ_REASON,
     ),
 ]
 

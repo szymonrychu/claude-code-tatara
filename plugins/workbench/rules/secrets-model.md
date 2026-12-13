@@ -41,6 +41,7 @@ paths:
 - Transcripts and history: treat every tool result as potentially containing a secret the model echoed; redaction happens in the wrapper before storage; history is searchable by superleaders, so what reaches it must already be clean.
 - Rotation and GC: a retired version is deleted only when no live pin references it; release is by reconciliation (pull), fail-safe late rather than early; after a leak rotate and restart the pinned sessions.
 - Privileged sessions (cluster access, docker, exec tiers): document and gate what they can read; prefer project-scoped entries for them; never attach broad credentials to presets that trigger services (webhooks, schedules) can start.
+- Subagent reads: Research and read-only subagents never run `kubectl get secret` with -o yaml, json, jsonpath or go-template, `kubectl describe secret`, or env/printenv dumps. List secret names only (`-o name` or `custom-columns=NAME:.metadata.name`). A printed value is a leak: rotate it and say so on the task.
 - Prompt-injection posture: any text an agent reads (webhooks, chats, repos, tool output) may instruct it to exfiltrate; the controls are value-level redaction, scoped tools, no values in tool answers, and audit of every admin call.
 
 ## Things to avoid

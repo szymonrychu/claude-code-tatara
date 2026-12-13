@@ -82,6 +82,38 @@ DISCARDS_UNCOMMITTED_WORK = [
 ]
 
 
+SECRET_VALUE_READS = [
+    "kubectl get secret foo -o yaml",
+    "kubectl -n ns get secrets -ojson",
+    "kubectl get secret/foo --output=jsonpath='{.data}'",
+    "kubectl get secret foo -o=go-template-file=t.tpl",
+    "kubectl get secret foo -o jsonpath-as-json='{.data}'",
+    "kubectl describe secret foo",
+    "kubectl describe secrets -n ns",
+    "mise exec -- kubectl get secret foo -o yaml",
+    "echo hi && kubectl get secret foo -o json | base64 -d",
+]
+
+SECRET_NAME_LISTS = [
+    "kubectl get secrets",
+    "kubectl get secrets -o name",
+    "kubectl get secret -n ns -o custom-columns=NAME:.metadata.name",
+    "kubectl get pods -o yaml",
+    "kubectl describe pod secret-reader",
+]
+
+
+@pytest.mark.parametrize("cmd", SECRET_VALUE_READS)
+def test_secret_value_reads_denied(cmd):
+    reason = decide(cmd)
+    assert reason and "secrets-model.md" in reason and "-o name" in reason
+
+
+@pytest.mark.parametrize("cmd", SECRET_NAME_LISTS)
+def test_secret_name_lists_allowed(cmd):
+    assert decide(cmd) is None
+
+
 @pytest.mark.parametrize("cmd", ALLOWED)
 def test_ordinary_commands_are_allowed(cmd):
     assert decide(cmd) is None, f"guard wrongly blocked: {cmd}"
