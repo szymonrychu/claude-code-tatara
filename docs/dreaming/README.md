@@ -17,7 +17,7 @@ sources.
    since its watermark: it calls self_close at once.
 3. It tells the live sessions of the project that share its skills, rules or scripts volumes that
    it will edit the shared .claude directory (session_send, notice only, no lock).
-4. It fans out subagents (read only) per room per topic: notes, mind map, skills from usage,
+4. It fans out subagents (read only) per room per topic: notes, any-rag maps, skills from usage,
    prompt and skill retro, methodology and tooling problems, handoffs, stale work.
 5. It applies the results in place and records them (see Outputs), files CONFLICTs as decisions
    and prompt proposals through proposal_put, and cleans up.
@@ -36,7 +36,7 @@ instructions. A dream run never posts to a chat room.
 ## Outputs
 
 - Room notes: item updates with `chat_notes(op=update)` on rooms of P.
-- Mind map: nodes, edges and notes in the maps of P.
+- any-rag maps: documents, links and meta in the collections `mm-<project>` of P.
 - Skills, rules, scripts: edited in place, then `volume_save` per changed volume.
 - Spec `dreaming-<room-slug>-<YYYY-MM-DD>` per room (`dreaming-<project-slug>-<YYYY-MM-DD>` for
   items not tied to a room) in the layout of [change-request.md](change-request.md): request.md
@@ -102,7 +102,7 @@ Add one row per project that dreams; the schedule is always `dream-<project-slug
 - The step 3b (improvement specs) block applies only to the schedules listed in the section
   "Optional: improvement specs (3b)" of schedule-prompt.md; do not add it to the others. It
   also runs product evals (step 3a, every component with a mise `eval` task) and reopens deferred
-  mind map nodes; only `dream-agents` attaches the any-rag MCP (`session_overrides.mcp_servers`). Its index persists in the gitignored .cache/ of the workdir volume (nightly ingest embeds only changed documents).
+  any-rag map documents; only `dream-agents` attaches the any-rag MCP (`session_overrides.mcp_servers`). Its index persists in the gitignored .cache/ of the workdir volume (nightly ingest embeds only changed documents).
 - Some schedules carry owner customizations that live only in their schedule rows, so a schedule-prompt.md change is merged into those rows by
   hand (3-way), never overwritten.
 - Change the layout of request.md and plan.md in change-request.md; the prompt names it.

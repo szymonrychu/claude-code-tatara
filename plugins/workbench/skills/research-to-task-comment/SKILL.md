@@ -9,11 +9,11 @@ The deliverable is one comment on the task, not a chat answer and not a file nob
 
 ## Steps
 
-1. Find or create the task the question belongs to (`orchestrator_task_list`, then `orchestrator_task_get`). Search the project mind map first (`orchestrator_mindmap_search`): reuse what is already recorded.
+1. Find or create the task the question belongs to (`orchestrator_task_list`, then `orchestrator_task_get`). Search the project any-rag collection `mm-<project>` first (any-rag `search`, when the any-rag MCP tools exist): reuse what is already recorded.
 2. Split the question into 2-4 independent lenses (for example code paths, logs and metrics, task and session history). Dispatch one read-only subagent per lens in one message, model sonnet, each with a word cap (400-700 words) and a report path `.scratchpad/<name>/<lens>.md`. Each finding cites a file:line, record id, event id or query.
 3. Read the report files, not the transcripts. Drop findings without a citation; mark disagreements as CONFLICT with both sides.
 4. Write one task comment with `orchestrator_task_comment`: the answer in the first line, then findings with citations, the recommended next step, and open questions. Questions the user must answer go as `orchestrator_decision_ask` with a recommended option, not in the comment.
-5. Record durable findings as mind map nodes linked to the task (`orchestrator_mindmap_node`, `orchestrator_mindmap_link`).
+5. Record durable findings as any-rag documents in `mm-<project>` linked to the task (`ingest`, `set_meta` `ref.<t-n>`, `link`).
 6. If a later hive will act on it, mirror the resume state in the same comment so the next hive reads it first.
 7. Send the requester one short message with the `orchestrator_session_send` tool (answer line plus the comment link) and its `handled` ids, then `orchestrator_self_close`.
 
