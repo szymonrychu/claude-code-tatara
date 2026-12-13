@@ -133,7 +133,6 @@ KUBECTL_SECRET_READ_REASON = (
     "See rules/secrets-model.md."
 )
 _KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?(?:\S*/)?kubectl\b"
-_SECRET_RES = r"secrets?(?![\w-])"
 _SECRET_RESOURCE = re.compile(r"secrets?(?:\.[\w.-]*)?(?:/.*)?$")
 _VALUE_FLAGS = frozenset(
     "-n --namespace --context --cluster --user --kubeconfig -l --selector --field-selector "
@@ -142,8 +141,14 @@ _VALUE_FLAGS = frozenset(
 _VALUE_FORMATS = ("yaml", "json", "go-template", "template", "custom-columns-file")
 
 
-class _KubectlSecretGet:
-    """Matches one segment that prints Secret values with `kubectl get`."""
+class _KubectlSecretRead:
+    """Matches one segment that prints Secret values with `kubectl get` or `describe`.
+
+    describe is denied on the resource type alone; get also needs a value-printing format.
+    """
+
+    def __init__(self, verb: str):
+        self.verb = verb
 
     @staticmethod
     def _output_format(args: list[str]) -> str:
@@ -172,12 +177,14 @@ class _KubectlSecretGet:
     def search(self, seg: str) -> bool:
         toks = seg.replace('"', "").replace("'", "").split()
         kube = next((i for i, t in enumerate(toks) if t.rsplit("/", 1)[-1] == "kubectl"), None)
-        if kube is None or "get" not in toks[kube:]:
+        if kube is None or self.verb not in toks[kube:]:
             return False
-        args = toks[toks.index("get", kube) + 1 :]
+        args = toks[toks.index(self.verb, kube) + 1 :]
         rtype = self._resource_type(args)
         if not any(_SECRET_RESOURCE.match(p) for p in rtype.split(",")):
             return False
+        if self.verb == "describe":
+            return True
         if any(t == "--template" or t.startswith("--template=") for t in args):
             return True
         fmt = self._output_format(args)
@@ -306,11 +313,8 @@ RULES = [
         "rm -rf on a root-ish path is blocked.",
     ),
     # --- kubernetes secret values ---------------------------------------
-    (_KubectlSecretGet(), KUBECTL_SECRET_READ_REASON),
-    (
-        _KUBECTL + r"(?:\s+\S+)*?\s+describe\s+(?:\S+\s+)*?" + _SECRET_RES,
-        KUBECTL_SECRET_READ_REASON,
-    ),
+    (_KubectlSecretRead("get"), KUBECTL_SECRET_READ_REASON),
+    (_KubectlSecretRead("describe"), KUBECTL_SECRET_READ_REASON),
 ]
 
 COMPILED = [(re.compile(p) if isinstance(p, str) else p, r) for p, r in RULES]
