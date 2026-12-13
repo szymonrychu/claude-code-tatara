@@ -16,6 +16,11 @@ from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from lib.core import KUBECTL_SECRET_READ_REASON, NormalizedEvent  # noqa: E402
+from lib.core import decide as core_decide  # noqa: E402
+
 HOOK = Path(__file__).resolve().parents[1] / "guard-bash.py"
 
 
@@ -80,6 +85,68 @@ DISCARDS_UNCOMMITTED_WORK = [
     "git clean -fd",
     "git clean -xfd",
 ]
+
+
+SECRET_VALUE_READS = [
+    "kubectl get secret foo -o yaml",
+    "kubectl -n ns get secrets -ojson",
+    "kubectl get secret/foo --output=jsonpath='{.data}'",
+    "kubectl get secret foo -o=go-template-file=t.tpl",
+    "kubectl get secret foo -o jsonpath-as-json='{.data}'",
+    "kubectl describe secret foo",
+    "kubectl describe secrets -n ns",
+    "kubectl describe secret.v1 x",
+    "kubectl get secret x --template={{.data}}",
+    "kubectl get secret x --template '{{.data}}'",
+    "mise exec -- kubectl get secret foo -o yaml",
+    "echo hi && kubectl get secret foo -o json | base64 -d",
+    "kubectl get -o yaml secret x",
+    "kubectl get cm,secret -o yaml",
+    "kubectl get secret,cm -o json",
+    "kubectl get secret x -o 'jsonpath={.data}'",
+    'kubectl get secret x -o "yaml"',
+    'kubectl get secret x --output="json"',
+    "kubectl get secret x -o template='{{.data}}'",
+    "kubectl get secret x -o template-file=t.tpl",
+    "kubectl get secret x -o go-template='{{.data}}'",
+    "kubectl get secret x -o jsonpath-file=p.txt",
+    "kubectl get secret.v1 x -o yaml",
+    "kubectl get secrets.v1. -o yaml",
+    "/usr/bin/kubectl get secret x -o yaml",
+    "kubectl get pods; kubectl get secret x -o yaml",
+    "kubectl get secret x -o custom-columns=A:.data",
+    "kubectl get secrets -o custom-columns=A:.stringData.password",
+]
+
+SECRET_NAME_LISTS = [
+    "kubectl get secrets",
+    "kubectl get secrets -o name",
+    "kubectl get secret -n ns -o custom-columns=NAME:.metadata.name",
+    "kubectl get pods -o yaml",
+    "kubectl describe pod secret-reader",
+    "kubectl describe pods -l secret=1",
+    "kubectl describe pod x -n secret",
+    "kubectl get secret x -o name",
+    "kubectl get secrets -o custom-columns=NAME:.metadata.name",
+    "kubectl get pods --namespace secret -o yaml",
+    "kubectl get pods --context secret -o yaml",
+    "kubectl get pod secret -o yaml",
+    "kubectl get secretstores -o yaml",
+    "kubectl get externalsecrets -o yaml",
+]
+
+
+@pytest.mark.parametrize("cmd", SECRET_VALUE_READS)
+def test_secret_value_reads_denied(cmd):
+    event = NormalizedEvent(event="pre-tool", tool_kind="shell", command=cmd)
+    decision = core_decide("guard-bash", event)
+    assert decision.action == "deny"
+    assert decision.reason.endswith(f" - {KUBECTL_SECRET_READ_REASON}")
+
+
+@pytest.mark.parametrize("cmd", SECRET_NAME_LISTS)
+def test_secret_name_lists_allowed(cmd):
+    assert decide(cmd) is None
 
 
 @pytest.mark.parametrize("cmd", ALLOWED)

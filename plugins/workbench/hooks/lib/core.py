@@ -127,6 +127,72 @@ KUBECTL_BULK_REASON = (
     "single command line (no pipes, no &&), then rerun it. After a plugin upgrade, "
     "restart the session before the new guard loads."
 )
+KUBECTL_SECRET_READ_REASON = (
+    "Printing Kubernetes Secret values is blocked (a printed value is a leak). List names "
+    "only: `kubectl get secrets -o name` or `-o custom-columns=NAME:.metadata.name`. "
+    "See rules/secrets-model.md."
+)
+_KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?(?:\S*/)?kubectl\b"
+_SECRET_RESOURCE = re.compile(r"secrets?(?:\.[\w.-]*)?(?:/.*)?$")
+_VALUE_FLAGS = frozenset(
+    "-n --namespace --context --cluster --user --kubeconfig -l --selector --field-selector "
+    "-o --output -L --label-columns --sort-by --template".split()
+)
+_VALUE_FORMATS = ("yaml", "json", "go-template", "template", "custom-columns-file")
+
+
+class _KubectlSecretRead:
+    """Matches one segment that prints Secret values with `kubectl get` or `describe`.
+
+    describe is denied on the resource type alone; get also needs a value-printing format.
+    """
+
+    def __init__(self, verb: str):
+        self.verb = verb
+
+    @staticmethod
+    def _output_format(args: list[str]) -> str:
+        for i, tok in enumerate(args):
+            if tok in ("-o", "--output") and i + 1 < len(args):
+                return args[i + 1]
+            if tok.startswith("--output="):
+                return tok[len("--output=") :]
+            if tok.startswith("-o") and not tok.startswith("--"):
+                return tok[2:].lstrip("=")
+        return ""
+
+    @staticmethod
+    def _resource_type(args: list[str]) -> str:
+        """First positional token (TYPE[,TYPE] or TYPE/NAME), skipping flags and their values."""
+        skip = False
+        for tok in args:
+            if skip:
+                skip = False
+            elif tok.startswith("-"):
+                skip = tok in _VALUE_FLAGS
+            else:
+                return tok
+        return ""
+
+    def search(self, seg: str) -> bool:
+        toks = seg.replace('"', "").replace("'", "").split()
+        kube = next((i for i, t in enumerate(toks) if t.rsplit("/", 1)[-1] == "kubectl"), None)
+        if kube is None or self.verb not in toks[kube:]:
+            return False
+        args = toks[toks.index(self.verb, kube) + 1 :]
+        rtype = self._resource_type(args)
+        if not any(_SECRET_RESOURCE.match(p) for p in rtype.split(",")):
+            return False
+        if self.verb == "describe":
+            return True
+        if any(t == "--template" or t.startswith("--template=") for t in args):
+            return True
+        fmt = self._output_format(args)
+        if fmt.startswith("custom-columns="):
+            return ".data" in fmt or ".stringData" in fmt
+        return fmt.startswith(_VALUE_FORMATS) or fmt.startswith("jsonpath")
+
+
 APPROVAL_MAX_AGE = timedelta(hours=24)
 
 
@@ -246,9 +312,12 @@ RULES = [
         r"^(sudo\s+)?rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+)?.*(/|~)\s*$",
         "rm -rf on a root-ish path is blocked.",
     ),
+    # --- kubernetes secret values ---------------------------------------
+    (_KubectlSecretRead("get"), KUBECTL_SECRET_READ_REASON),
+    (_KubectlSecretRead("describe"), KUBECTL_SECRET_READ_REASON),
 ]
 
-COMPILED = [(re.compile(p), r) for p, r in RULES]
+COMPILED = [(re.compile(p) if isinstance(p, str) else p, r) for p, r in RULES]
 
 # --- idle no-op / polling loops ------------------------------------------
 #
