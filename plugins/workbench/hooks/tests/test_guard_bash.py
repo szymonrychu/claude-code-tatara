@@ -123,6 +123,9 @@ SECRET_NAME_LISTS = [
     "kubectl describe pod secret-reader",
     "kubectl get secret x -o name",
     "kubectl get secrets -o custom-columns=NAME:.metadata.name",
+    "kubectl get pods --namespace secret -o yaml",
+    "kubectl get pods --context secret -o yaml",
+    "kubectl get pod secret -o yaml",
     "kubectl get secretstores -o yaml",
     "kubectl get externalsecrets -o yaml",
 ]

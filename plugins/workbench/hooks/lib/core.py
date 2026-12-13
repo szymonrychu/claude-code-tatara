@@ -135,6 +135,10 @@ KUBECTL_SECRET_READ_REASON = (
 _KUBECTL = r"^(?:mise\s+exec\b[^|;&]*?--\s+)?(?:\S*/)?kubectl\b"
 _SECRET_RES = r"secrets?(?![\w.-])"
 _SECRET_RESOURCE = re.compile(r"secrets?(?:\.[\w.-]*)?(?:/.*)?$")
+_VALUE_FLAGS = frozenset(
+    "-n --namespace --context --cluster --user --kubeconfig -l --selector --field-selector "
+    "-o --output -L --label-columns --sort-by --template".split()
+)
 _VALUE_FORMATS = ("yaml", "json", "go-template", "template", "custom-columns-file")
 
 
@@ -152,14 +156,27 @@ class _KubectlSecretGet:
                 return tok[2:].lstrip("=")
         return ""
 
+    @staticmethod
+    def _resource_type(args: list[str]) -> str:
+        """First positional token (TYPE[,TYPE] or TYPE/NAME), skipping flags and their values."""
+        skip = False
+        for tok in args:
+            if skip:
+                skip = False
+            elif tok.startswith("-"):
+                skip = tok in _VALUE_FLAGS
+            else:
+                return tok
+        return ""
+
     def search(self, seg: str) -> bool:
         toks = seg.replace('"', "").replace("'", "").split()
         kube = next((i for i, t in enumerate(toks) if t.rsplit("/", 1)[-1] == "kubectl"), None)
         if kube is None or "get" not in toks[kube:]:
             return False
         args = toks[toks.index("get", kube) + 1 :]
-        resources = [t for i, t in enumerate(args) if not t.startswith("-") and args[i - 1] != "-n"]
-        if not any(_SECRET_RESOURCE.match(p) for t in resources for p in t.split(",")):
+        rtype = self._resource_type(args)
+        if not any(_SECRET_RESOURCE.match(p) for p in rtype.split(",")):
             return False
         fmt = self._output_format(args)
         if fmt.startswith("custom-columns="):
